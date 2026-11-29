@@ -78,11 +78,6 @@ public abstract class DFSFinishTimeIterator<T> implements Iterator<T>, Serializa
     stack.push(elt);
   }
 
-  @SuppressWarnings("NullAway") // to enable JSpecifyExperimental
-  private T peek() {
-    return stack.peek();
-  }
-
   private T pop() {
     return stack.pop();
   }
@@ -106,7 +101,7 @@ public abstract class DFSFinishTimeIterator<T> implements Iterator<T>, Serializa
     }
     recurse:
     while (!empty()) {
-      T v = peek();
+      T v = stack.getFirst();
       // Every node on the stack has its pending children initialized before it is pushed.
       Iterator<? extends T> pc = requireNonNull(getPendingChildren(v));
       for (T n : Iterator2Iterable.make(pc)) {

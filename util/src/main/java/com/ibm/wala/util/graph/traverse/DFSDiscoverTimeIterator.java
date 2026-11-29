@@ -10,6 +10,8 @@
  */
 package com.ibm.wala.util.graph.traverse;
 
+import static java.util.Objects.requireNonNull;
+
 import com.ibm.wala.util.collections.EmptyIterator;
 import com.ibm.wala.util.collections.Iterator2Iterable;
 import com.ibm.wala.util.collections.NonNullSingletonIterator;
@@ -22,7 +24,6 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.Iterator;
 import java.util.NoSuchElementException;
-import org.jspecify.annotations.NullUnmarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -77,7 +78,6 @@ public abstract class DFSDiscoverTimeIterator<T> implements Iterator<T>, Seriali
    *
    * @return the next graph node in discover time order.
    */
-  @NullUnmarked
   @Override
   public T next() throws NoSuchElementException {
 
@@ -86,13 +86,14 @@ public abstract class DFSDiscoverTimeIterator<T> implements Iterator<T>, Seriali
     }
 
     // we always return the top node on the stack.
-    T toReturn = peek();
+    T toReturn = stack.getFirst();
 
     // compute the next node to return.
-    assert getPendingChildren(toReturn) != null;
     do {
-      T stackTop = peek();
-      for (T child : Iterator2Iterable.make(getPendingChildren(stackTop))) {
+      T stackTop = stack.getFirst();
+      // Every node on the stack has an initialized child iterator.
+      Iterator<? extends T> pendingChildren = requireNonNull(getPendingChildren(stackTop));
+      for (T child : Iterator2Iterable.make(pendingChildren)) {
         if (getPendingChildren(child) == null) {
           // found a new child.
           visitEdge(stackTop, child);
@@ -149,11 +150,6 @@ public abstract class DFSDiscoverTimeIterator<T> implements Iterator<T>, Seriali
 
   private void push(T elt) {
     stack.push(elt);
-  }
-
-  @SuppressWarnings("NullAway") // to enable JSpecifyExperimental
-  private T peek() {
-    return stack.peek();
   }
 
   private T pop() {

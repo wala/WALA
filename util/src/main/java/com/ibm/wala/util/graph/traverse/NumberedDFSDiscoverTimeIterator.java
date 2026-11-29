@@ -29,7 +29,7 @@ public class NumberedDFSDiscoverTimeIterator<T> extends GraphDFSDiscoverTimeIter
   @Serial private static final long serialVersionUID = -3919708273323217304L;
 
   /** An iterator of child nodes for each node being searched */
-  private final Iterator<? extends T>[] pendingChildren;
+  private final @Nullable Iterator<? extends T>[] pendingChildren;
 
   /** The Graph being traversed */
   protected final NumberedGraph<T> G;
@@ -83,7 +83,7 @@ public class NumberedDFSDiscoverTimeIterator<T> extends GraphDFSDiscoverTimeIter
    * @return Object
    */
   @Override
-  protected Iterator<? extends T> getPendingChildren(T n) {
+  protected @Nullable Iterator<? extends T> getPendingChildren(T n) {
     return pendingChildren[G.getNumber(n)];
   }
 
