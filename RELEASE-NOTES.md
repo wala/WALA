@@ -32,6 +32,17 @@ the `Iterable.iterator()` contract. These changes tighten the nullness
 annotations without adding runtime argument validation.
 See [#2174](https://github.com/wala/WALA/pull/2174).
 
+#### Discover-time DFS iterator return nullness
+
+**Breaking for nullness-checked subclasses:**
+`NumberedDFSDiscoverTimeIterator.getPendingChildren(T)` now declares a
+nullable return. The protected method returns `null` for an undiscovered
+node. Check the result for `null` before using the iterator.
+
+`DFSDiscoverTimeIterator.next()` now has a non-null return type under
+the package's `@NullMarked` default.
+See [#2232](https://github.com/wala/WALA/pull/2232).
+
 #### Graph neighbor queries require non-null nodes
 
 **Breaking for nullness-checked code:**
