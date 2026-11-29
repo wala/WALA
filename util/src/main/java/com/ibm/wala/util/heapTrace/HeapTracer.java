@@ -10,6 +10,9 @@
  */
 package com.ibm.wala.util.heapTrace;
 
+import static com.ibm.wala.util.nullability.NullabilityUtil.castToNonNull;
+import static java.util.Objects.requireNonNull;
+
 import com.ibm.wala.util.collections.HashMapFactory;
 import com.ibm.wala.util.collections.HashSetFactory;
 import com.ibm.wala.util.collections.Pair;
@@ -21,14 +24,13 @@ import java.lang.reflect.Modifier;
 import java.util.ArrayDeque;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
+import java.util.Map;
 import java.util.Set;
 import java.util.StringTokenizer;
 import java.util.TreeSet;
-import org.jspecify.annotations.NullUnmarked;
 import org.jspecify.annotations.Nullable;
 
 /** Simple utility that uses reflection to trace memory */
@@ -40,7 +42,7 @@ public class HeapTracer {
   private static final String[] rootClasses = generateRootClassesFromWorkspace();
 
   /** Object instances that should be considered roots of the heap trace */
-  private final Collection<?> rootInstances;
+  private final Collection<? extends Object> rootInstances;
 
   /** Stack of instance objects discovered but not yet traced. */
   private final ArrayDeque<Object> scalarWorkList = new ArrayDeque<>();
@@ -65,7 +67,7 @@ public class HeapTracer {
   static {
     try {
       internalClasses.add(Class.forName("java.lang.String"));
-      internalClasses.add(Class.forName("java.util.HashMap$Entry"));
+      internalClasses.add(Class.forName("java.util.HashMap$Node"));
       internalClasses.add(Class.forName("java.util.HashMap"));
       internalClasses.add(Class.forName("java.util.HashSet"));
       internalClasses.add(Class.forName("java.util.Vector"));
@@ -95,7 +97,13 @@ public class HeapTracer {
     this.traceStatics = traceStatics;
   }
 
-  public HeapTracer(Collection<?> c, boolean traceStatics) {
+  /**
+   * Creates a heap tracer with the given root instances.
+   *
+   * @param c collection of non-null root instances
+   * @param traceStatics whether to also trace static fields
+   */
+  public HeapTracer(Collection<? extends Object> c, boolean traceStatics) {
     rootInstances = c;
     this.traceStatics = traceStatics;
   }
@@ -110,11 +118,10 @@ public class HeapTracer {
   }
 
   /**
-   * @return the name of each class that's in the classpath
+   * @return the class names found in the selected classpath directories
    */
-  @SuppressWarnings("NullAway") // to enable JSpecifyExperimental
   private static String[] generateRootClassesFromWorkspace() {
-    String classpath = System.getProperty("java.class.path");
+    String classpath = requireNonNull(System.getProperty("java.class.path"));
     String[] binDirectories = extractBinDirectories(classpath);
     HashSet<String> classFileNames = HashSetFactory.make();
     for (String dir : binDirectories) {
@@ -129,11 +136,10 @@ public class HeapTracer {
    * @param f a File or directory
    * @return {@link Collection}&lt;{@link String}&gt; representing the class names in f
    */
-  @SuppressWarnings("NullAway") // to enable JSpecifyExperimental
   private static Collection<String> findClassNames(String rootDir, File f) {
     HashSet<String> result = HashSetFactory.make();
     if (f.isDirectory()) {
-      File[] files = f.listFiles();
+      File[] files = requireNonNull(f.listFiles());
       for (File file : files) {
         result.addAll(findClassNames(rootDir, file));
       }
@@ -166,7 +172,6 @@ public class HeapTracer {
   }
 
   /** Trace the heap and return the results */
-  @SuppressWarnings("NullAway") // to enable JSpecifyExperimental
   public Result perform()
       throws ClassNotFoundException, IllegalArgumentException, IllegalAccessException {
     Result result = new Result();
@@ -306,7 +311,6 @@ public class HeapTracer {
     }
   }
 
-  @SuppressWarnings("NullAway") // to enable JSpecifyExperimental
   private void traverseArray(
       Field root,
       Object array,
@@ -317,15 +321,11 @@ public class HeapTracer {
     if (DEBUG) {
       System.err.println(("traverse array " + array.getClass()));
     }
-    Class<?> elementKlass = array.getClass().getComponentType();
-    if (elementKlass.isPrimitive()) {
+    if (!(array instanceof @Nullable Object[] elements)) {
       return;
     }
     assert container != null;
-    int length = Array.getLength(array);
-    for (int i = 0; i < length; i++) {
-      Object contents = Array.get(array, i);
-
+    for (Object contents : elements) {
       if (contents != null && (objectsVisited.get(contents) == null)) {
         objectsVisited.put(contents, DUMMY);
         Class<?> klass = contents.getClass();
@@ -509,13 +509,16 @@ public class HeapTracer {
   }
 
   /**
-   * Trace the heap and dump the output to the tracefile
+   * Traces the heap and prints the results to standard error.
    *
-   * @param instances instances to be considered roots of the heap traversal
-   * @param traceStatics should all static fields be considered roots?
+   * @param instances collection of non-null root instances
+   * @param traceStatics whether to also trace static fields
+   * @return the trace result, or {@code null} if tracing fails with an {@link
+   *     IllegalArgumentException}, {@link IllegalAccessException}, or {@link
+   *     ClassNotFoundException}
    */
-  @NullUnmarked
-  public static HeapTracer.Result traceHeap(Collection<?> instances, boolean traceStatics) {
+  public static @Nullable Result traceHeap(
+      Collection<? extends Object> instances, boolean traceStatics) {
     try {
       System.gc();
       System.gc();
@@ -570,33 +573,24 @@ public class HeapTracer {
       totalSize += s;
     }
 
-    @NullUnmarked
     @Override
     public String toString() {
       StringBuilder result = new StringBuilder();
       result.append("Totals: ").append(totalInstances).append(' ').append(totalSize).append('\n');
-      TreeSet<Object> sorted = new TreeSet<>(new SizeComparator());
-      sorted.addAll(instanceCount.keySet());
-      for (Object key : sorted) {
-        Integer I = instanceCount.get(key);
-        Integer bytes = sizeCount.get(key);
-        result.append("  ").append(I).append("   ").append(bytes).append("   ");
-        result.append(bytes / I).append("   ");
+      TreeSet<Map.Entry<Object, Integer>> sorted =
+          new TreeSet<>((first, second) -> second.getValue() - first.getValue());
+      sorted.addAll(sizeCount.entrySet());
+      for (Map.Entry<Object, Integer> entry : sorted) {
+        Object key = entry.getKey();
+        // registerObject records a count for every partition in sizeCount.
+        int instances = castToNonNull(instanceCount.get(key));
+        int bytes = entry.getValue();
+        result.append("  ").append(instances).append("   ").append(bytes).append("   ");
+        result.append(bytes / instances).append("   ");
         result.append(key);
         result.append('\n');
       }
       return result.toString();
-    }
-
-    /** compares two keys based on the total size of the heap traced from that key */
-    private class SizeComparator implements Comparator<Object> {
-      @NullUnmarked
-      @Override
-      public int compare(Object o1, Object o2) {
-        Integer i1 = sizeCount.get(o1);
-        Integer i2 = sizeCount.get(o2);
-        return i2 - i1;
-      }
     }
 
     /**
@@ -648,7 +642,6 @@ public class HeapTracer {
       return totalSize;
     }
 
-    @NullUnmarked
     @Override
     public String toString() {
       StringBuilder result = new StringBuilder();
@@ -662,28 +655,19 @@ public class HeapTracer {
       result.append("Total instances: ").append(totalInstances).append('\n');
       result.append("Total size(bytes): ").append(totalSize).append('\n');
 
-      TreeSet<Field> sortedDemo = new TreeSet<>(new SizeComparator());
-      sortedDemo.addAll(roots.keySet());
-      for (Field field : sortedDemo) {
-        Demographics d = roots.get(field);
+      TreeSet<Map.Entry<Field, Demographics>> sortedDemo =
+          new TreeSet<>((first, second) ->
+              second.getValue().getTotalSize() - first.getValue().getTotalSize());
+      sortedDemo.addAll(roots.entrySet());
+      for (Map.Entry<Field, Demographics> entry : sortedDemo) {
+        Demographics d = entry.getValue();
         if (d.getTotalSize() > 10000) {
-          result.append(" root: ").append(field).append('\n');
+          result.append(" root: ").append(entry.getKey()).append('\n');
           result.append(d);
         }
       }
 
       return result.toString();
-    }
-
-    /** compares two keys based on the total size of the heap traced from that key */
-    private class SizeComparator implements Comparator<Field> {
-      @NullUnmarked
-      @Override
-      public int compare(Field o1, Field o2) {
-        Demographics d1 = roots.get(o1);
-        Demographics d2 = roots.get(o2);
-        return d2.getTotalSize() - d1.getTotalSize();
-      }
     }
   }
 }
