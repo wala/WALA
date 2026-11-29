@@ -4,6 +4,17 @@
 
 ### Functionality changes
 
+#### `HeapTracer` declares its root and result nullness
+
+**Breaking for nullness-checked code.** The `HeapTracer` constructor and
+`HeapTracer.traceHeap(Collection, boolean)` require a non-null collection of
+non-null root instances. `traceHeap` declares its nullable result. Check the
+result for `null` before using it. `HeapTracer.Result.toString()` declares a
+non-null return value.
+
+`HeapTracer` can initialize on supported JDKs that use `HashMap$Node` for
+hash map entries. It previously failed while loading `HashMap$Entry`.
+
 #### Primitive iterators throw on exhaustion
 
 **Breaking:** `IntIterator.next()` and `LongIterator.next()` now specify
