@@ -4,6 +4,16 @@
 
 ### Functionality changes
 
+#### `IntSetUtil.makeMutableCopy` requires a non-null input
+
+**Breaking for nullness-checked code.** `IntSetUtil.makeMutableCopy(IntSet)`
+requires a non-null set and returns a non-null mutable copy on success.
+Check nullable inputs before calling it. A null argument throws
+`IllegalArgumentException`, as before.
+
+`IntSetUtil` makes its built-in factory available to calls made during
+construction of a factory configured through `com.ibm.wala.mutableIntSetFactory`.
+
 #### `HeapTracer` declares its root and result nullness
 
 **Breaking for nullness-checked code.** The `HeapTracer` constructor and
