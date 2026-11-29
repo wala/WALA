@@ -33,7 +33,6 @@ import com.ibm.wala.util.intset.OrdinalSet;
 import com.ibm.wala.util.intset.OrdinalSetMapping;
 import java.util.Iterator;
 import java.util.function.Predicate;
-import org.jspecify.annotations.NullUnmarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -56,12 +55,14 @@ public class GraphReachability<T, S> {
    * @param filter "interesting" node definition
    * @throws IllegalArgumentException if g is null
    */
-  @SuppressWarnings("NullAway") // to enable JSpecifyExperimental
   public GraphReachability(Graph<T> g, Predicate<? super T> filter) {
     checkArgument(g != null, "g is null");
     this.g = g;
     Iterator<T> i = new FilterIterator<>(g.iterator(), filter);
-    domain = new MutableMapping<>(Iterator2Collection.toSet(i).toArray());
+    // NullAway treats toArray() elements as nullable even when the set excludes null.
+    // Switch back to toArray() when WALA's NullAway version includes the fix for
+    // https://github.com/uber/NullAway/issues/1988.
+    domain = new MutableMapping<>(Iterator2Collection.toSet(i).toArray(Object[]::new));
   }
 
   /**
@@ -112,10 +113,8 @@ public class GraphReachability<T, S> {
           /*
            * @see com.ibm.wala.dataflow.graph.ITransferFunctionProvider#getEdgeTransferFunction(java.lang.Object, java.lang.Object)
            */
-          @NullUnmarked
           @Override
-          public @Nullable UnaryOperator<BitVectorVariable> getEdgeTransferFunction(
-              Object from, Object to) {
+          public UnaryOperator<BitVectorVariable> getEdgeTransferFunction(T from, T to) {
             return Assertions.UNREACHABLE();
           }
 
