@@ -21,25 +21,17 @@ import com.ibm.wala.util.CancelException;
 import com.ibm.wala.util.WalaException;
 import java.net.URL;
 import java.util.List;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.AutoClose;
 import org.junit.jupiter.api.Test;
 
 public abstract class TestSimplePageCallGraphShape extends TestJSCallGraphShape {
 
   protected abstract IHtmlParser getParser();
 
-  private ExtractingToPredictableFileNames predictable;
-
-  @BeforeEach
-  public void setUp() {
-    predictable = new ExtractingToPredictableFileNames();
-  }
-
-  @AfterEach
-  public void tearDown() {
-    predictable.close();
-  }
+  @AutoClose
+  @SuppressWarnings("UnusedVariable")
+  private final ExtractingToPredictableFileNames predictable =
+      new ExtractingToPredictableFileNames();
 
   private static final List<GraphAssertion> assertionsForPage1 =
       List.of(
