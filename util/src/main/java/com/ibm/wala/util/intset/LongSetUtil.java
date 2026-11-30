@@ -11,10 +11,10 @@
 package com.ibm.wala.util.intset;
 
 import static com.google.common.base.Preconditions.checkArgument;
+import static java.util.Objects.requireNonNull;
 
 import com.ibm.wala.util.debug.Assertions;
 import com.ibm.wala.util.debug.UnimplementedError;
-import org.jspecify.annotations.NullUnmarked;
 import org.jspecify.annotations.Nullable;
 
 /** Utilities for dealing with LongSets */
@@ -23,31 +23,27 @@ public class LongSetUtil {
   public static final String INT_SET_FACTORY_CONFIG_PROPERTY_NAME =
       "com.ibm.wala.mutableLongSetFactory";
 
-  private static @Nullable MutableLongSetFactory defaultLongSetFactory;
+  private static MutableLongSetFactory defaultLongSetFactory;
 
   static {
-    MutableLongSetFactory defaultFactory = new MutableSparseLongSetFactory();
-    if (System.getProperty(INT_SET_FACTORY_CONFIG_PROPERTY_NAME) != null) {
+    MutableLongSetFactory fallbackFactory = new MutableSparseLongSetFactory();
+    // A configured factory can call LongSetUtil while this class is initializing.
+    defaultLongSetFactory = fallbackFactory;
+    String factoryClassName = System.getProperty(INT_SET_FACTORY_CONFIG_PROPERTY_NAME);
+    if (factoryClassName != null) {
       try {
-        @SuppressWarnings("NullAway") // to enable JSpecifyExperimental
-        Class<?> intSetFactoryClass =
-            Class.forName(System.getProperty(INT_SET_FACTORY_CONFIG_PROPERTY_NAME));
-        MutableLongSetFactory intSetFactory =
-            (MutableLongSetFactory) intSetFactoryClass.getDeclaredConstructor().newInstance();
-        setDefaultLongSetFactory(intSetFactory);
+        defaultLongSetFactory =
+            Class.forName(factoryClassName)
+                .asSubclass(MutableLongSetFactory.class)
+                .getDeclaredConstructor()
+                .newInstance();
       } catch (Exception e) {
-        System.err.println(
-            ("Cannot use int set factory "
-                + System.getProperty(INT_SET_FACTORY_CONFIG_PROPERTY_NAME)));
-        setDefaultLongSetFactory(defaultFactory);
+        System.err.println("Cannot use long set factory " + factoryClassName);
+        defaultLongSetFactory = fallbackFactory;
       }
-    } else {
-      setDefaultLongSetFactory(defaultFactory);
     }
-    assert defaultLongSetFactory != null;
   }
 
-  @NullUnmarked
   public static MutableLongSet make() {
     return defaultLongSetFactory.make();
   }
@@ -55,18 +51,13 @@ public class LongSetUtil {
   private static final boolean DEBUG = false;
 
   /**
-   * This method constructs an appropriate mutable copy of set.
+   * Makes a mutable copy of a sparse long set.
    *
-   * @return a new MutableLongSet object with the same value as set
-   * @throws UnimplementedError if (not ( set instanceof com.ibm.wala.util.intset.SparseLongSet ) )
-   *     and (not ( set instanceof com.ibm.wala.util.intset.BitVectorLongSet ) ) and (not ( set
-   *     instanceof com.ibm.wala.util.intset.BimodalMutableLongSet ) ) and (not ( set instanceof
-   *     com.ibm.wala.util.intset.DebuggingMutableLongSet ) ) and (not ( set instanceof
-   *     com.ibm.wala.util.intset.SemiSparseMutableLongSet ) ) and (not ( set instanceof
-   *     com.ibm.wala.util.intset.MutableSharedBitVectorLongSet ) )
-   * @throws IllegalArgumentException if set == null
+   * @return a new mutable long set containing the same elements as {@code set}
+   * @throws UnimplementedError if {@code set} is not a {@link SparseLongSet}
+   * @throws IllegalArgumentException if {@code set} is null
    */
-  public static @Nullable MutableLongSet makeMutableCopy(LongSet set)
+  public static MutableLongSet makeMutableCopy(LongSet set)
       throws IllegalArgumentException, UnimplementedError {
     checkArgument(set != null, "set == null");
     if (set instanceof SparseLongSet) {
@@ -83,9 +74,7 @@ public class LongSetUtil {
     return diff(A, B, LongSetUtil.getDefaultLongSetFactory());
   }
 
-  @NullUnmarked
-  private static LongSet defaultSlowDiff(
-      LongSet A, LongSet B, @Nullable MutableLongSetFactory factory) {
+  private static LongSet defaultSlowDiff(LongSet A, LongSet B, MutableLongSetFactory factory) {
     // TODO: this is slow ... optimize please.
     MutableLongSet result = factory.makeCopy(A);
     if (DEBUG) {
@@ -104,14 +93,20 @@ public class LongSetUtil {
     return result;
   }
 
-  /** Compute the asymmetric difference of two sets, a \ b. */
+  /**
+   * Computes the asymmetric difference of two sets. Two {@link SparseLongSet} operands use the
+   * specialized difference and permit a {@code null} factory.
+   *
+   * @throws NullPointerException if the general difference requires a factory and {@code factory}
+   *     is null
+   */
   public static LongSet diff(LongSet A, LongSet B, @Nullable MutableLongSetFactory factory) {
     checkArgument(A != null, "null A");
     checkArgument(B != null, "null B");
     if (A instanceof SparseLongSet longSet && B instanceof SparseLongSet sparseLongSet) {
       return SparseLongSet.diff(longSet, sparseLongSet);
     } else {
-      return defaultSlowDiff(A, B, factory);
+      return defaultSlowDiff(A, B, requireNonNull(factory));
     }
   }
 
@@ -167,7 +162,7 @@ public class LongSetUtil {
     }
   }
 
-  public static @Nullable MutableLongSetFactory getDefaultLongSetFactory() {
+  public static MutableLongSetFactory getDefaultLongSetFactory() {
     return defaultLongSetFactory;
   }
 
