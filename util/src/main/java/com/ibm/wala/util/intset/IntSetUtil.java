@@ -16,7 +16,6 @@ import com.ibm.wala.util.debug.Assertions;
 import com.ibm.wala.util.debug.UnimplementedError;
 import java.util.Arrays;
 import java.util.Set;
-import org.jspecify.annotations.NullUnmarked;
 
 /** Utilities for dealing with {@link IntSet}s */
 public class IntSetUtil {
@@ -24,29 +23,25 @@ public class IntSetUtil {
   public static final String INT_SET_FACTORY_CONFIG_PROPERTY_NAME =
       "com.ibm.wala.mutableIntSetFactory";
 
-  @SuppressWarnings("NullAway.Init")
   private static MutableIntSetFactory<?> defaultIntSetFactory;
 
   static {
-    MutableIntSetFactory<?> defaultFactory = new MutableSharedBitVectorIntSetFactory();
-    if (System.getProperty(INT_SET_FACTORY_CONFIG_PROPERTY_NAME) != null) {
+    MutableIntSetFactory<?> fallbackFactory = new MutableSharedBitVectorIntSetFactory();
+    // A configured factory can call IntSetUtil while this class is initializing.
+    defaultIntSetFactory = fallbackFactory;
+    String factoryClassName = System.getProperty(INT_SET_FACTORY_CONFIG_PROPERTY_NAME);
+    if (factoryClassName != null) {
       try {
-        @SuppressWarnings({"unchecked", "NullAway"}) // to enable JSpecifyExperimental
-        Class<? extends MutableIntSetFactory<?>> intSetFactoryClass =
-            (Class<? extends MutableIntSetFactory<?>>)
-                Class.forName(System.getProperty(INT_SET_FACTORY_CONFIG_PROPERTY_NAME));
-        MutableIntSetFactory<?> intSetFactory = intSetFactoryClass.getConstructor().newInstance();
-        setDefaultIntSetFactory(intSetFactory);
+        defaultIntSetFactory =
+            Class.forName(factoryClassName)
+                .asSubclass(MutableIntSetFactory.class)
+                .getConstructor()
+                .newInstance();
       } catch (Exception e) {
-        System.err.println(
-            ("Cannot use int set factory "
-                + System.getProperty(INT_SET_FACTORY_CONFIG_PROPERTY_NAME)));
-        setDefaultIntSetFactory(defaultFactory);
+        System.err.println("Cannot use int set factory " + factoryClassName);
+        defaultIntSetFactory = fallbackFactory;
       }
-    } else {
-      setDefaultIntSetFactory(defaultFactory);
     }
-    assert defaultIntSetFactory != null;
   }
 
   public static MutableIntSet make() {
@@ -74,7 +69,6 @@ public class IntSetUtil {
    * @throws UnimplementedError if we haven't supported the set type yet.
    * @throws IllegalArgumentException if set == null
    */
-  @NullUnmarked
   public static MutableIntSet makeMutableCopy(IntSet set)
       throws IllegalArgumentException, UnimplementedError {
     checkArgument(set != null, "set == null");
