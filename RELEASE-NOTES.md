@@ -178,6 +178,13 @@ Callers must configure a non-null default label in the constructor or use
 overload no longer annotates its label parameter as nullable, so nullness
 analyzers now reject null labels.
 
+#### `LongSetUtil` declares non-null results
+
+`LongSetUtil.make()`, `makeMutableCopy(LongSet)`, and
+`getDefaultLongSetFactory()` return non-null values on success.
+A factory configured through `com.ibm.wala.mutableLongSetFactory` can call
+`LongSetUtil.make()` during construction and use the built-in factory.
+
 #### `DataflowSolver.getIn` and `getOut` now reject missing variables
 
 `com.ibm.wala.dataflow.graph.DataflowSolver.getIn(Object)` and
