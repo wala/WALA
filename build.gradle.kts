@@ -115,8 +115,8 @@ tasks.withType<DependencyUpdatesTask>().configureEach {
             // only want stable releases, which have versions like `4.0.0`.
             "org.assertj" -> ".*-M\\d+"
 
-            // JUnit milestone releases have versions with milestone numbers like `5.11.0-M2`. We
-            // only want stable releases, which have versions like `5.10.2`.
+            // JUnit milestone releases have versions with milestone numbers like `6.0.0-M1`. We
+            // only want stable releases, which have versions like `6.0.0`.
             "org.junit",
             "org.junit.jupiter",
             "org.junit.platform",
