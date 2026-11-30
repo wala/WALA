@@ -39,7 +39,13 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Named;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.Parameter;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.MethodSource;
 
+@MethodSource("generateData")
+@ParameterizedClass(name = "[{index}] {arguments}")
 public abstract class DroidBenchCGTest extends DalvikCallGraphTestBase {
 
   private static MethodReference ref(String type, String name, String sig) {
@@ -48,6 +54,8 @@ public abstract class DroidBenchCGTest extends DalvikCallGraphTestBase {
   }
 
   private static final Map<String, Set<MethodReference>> uncalledFunctions = HashMapFactory.make();
+
+  @Parameter private TestParameters testParameters;
 
   static {
     uncalledFunctions.put(
@@ -110,7 +118,8 @@ public abstract class DroidBenchCGTest extends DalvikCallGraphTestBase {
       @SuppressWarnings("unused") CallGraph cg,
       @SuppressWarnings("unused") PointerAnalysis<InstanceKey> ptrs) {}
 
-  protected void runTest(final TestParameters testParameters) throws Exception {
+  @Test
+  protected final void runTest() throws Exception {
 
     final File androidJavaJar;
     try {
