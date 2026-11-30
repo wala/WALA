@@ -57,9 +57,7 @@ public abstract class TestSimplePageCallGraphShapeRhino extends TestSimplePageCa
   protected abstract IHtmlParser getParser();
 
   @BeforeEach
-  @Override
   public void setUp() {
-    super.setUp();
     com.ibm.wala.cast.js.ipa.callgraph.JSCallGraphUtil.setTranslatorFactory(
         new CAstRhinoTranslatorFactory());
     WebUtil.setFactory(TestSimplePageCallGraphShapeRhino.this::getParser);
