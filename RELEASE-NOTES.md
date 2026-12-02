@@ -4,6 +4,18 @@
 
 ### Functionality changes
 
+#### `RtJar` handles root paths and missing runtime JARs
+
+`RtJar.getRtJar` skips `JarFile` entries whose paths are filesystem roots
+and continues searching. Those entries previously caused a
+`NullPointerException`.
+
+The `RtJar` command exits successfully without output when
+`sun.boot.class.path` is unset or the search finds no runtime JAR. These
+cases previously threw `NullPointerException` and
+`CastToNonNullFailedException`, respectively. The command also closes each
+JAR it opens. See [#2240](https://github.com/wala/WALA/pull/2240).
+
 #### `IntSetUtil.makeMutableCopy` requires a non-null input
 
 **Breaking for nullness-checked code.** `IntSetUtil.makeMutableCopy(IntSet)`
