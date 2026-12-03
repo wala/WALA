@@ -1,11 +1,9 @@
-Contributing to WALA
-====================
+# Contributing to WALA
 
 WALA welcomes contributions of all kinds and sizes. This includes
 everything from simple bug reports to large features.
 
-Workflow
---------
+## Workflow
 
 We love GitHub issues!
 
@@ -16,10 +14,9 @@ For big features, please open an issue so that we can agree on the
 direction, and hopefully avoid investing a lot of time on a feature
 that might need reworking.
 
-Small pull requests for things like typos, bug fixes, etc are always welcome.
+Small pull requests for things like typos, bug fixes, etc. are always welcome.
 
-Additional Checks
------------------
+## Additional Checks
 
 Beyond tests, other checks run as part of `./gradlew check` and
 `./gradlew build`, including:
@@ -37,12 +34,13 @@ If your code fails check 2, you can run `./gradlew spotlessApply` to
 automatically format it.  The CI job runs `./gradlew build` and will
 fail if any of these additional checks fail.
 
-Dev Containers
---------------
+## Dev Containers
 
 To connect to a GitHub Codespace using the container's SSH server, run:
 
-    gh codespace ssh --codespace <codespace-name>
+```shell
+gh codespace ssh --codespace <codespace-name>
+```
 
 The GitHub CLI handles the SSH connection; no port forwarding or
 container password setup is needed.
@@ -52,14 +50,15 @@ package download does not prevent the container from being created. To
 retry after network access is available, install APM in its virtual
 environment and then fetch the skills:
 
-    sudo /opt/apm/bin/pip install --no-cache-dir apm-cli==0.34.0
-    ./refresh-agent-skills.sh
+```shell
+sudo /opt/apm/bin/pip install --no-cache-dir apm-cli==0.34.0
+./refresh-agent-skills.sh
+```
 
 If APM is already installed but fetching skills failed, rerun only
 `./refresh-agent-skills.sh`.
 
-Agent Skills
-------------
+## Agent Skills
 
 Some agent skills that help with Gradle are fetched from the Gradle
 project, so that they are available to whichever agent you happen to use.
@@ -71,11 +70,15 @@ The skills are managed by [APM](https://aka.ms/apm) (the Agent Package
 Manager), which reads those two files, fetches what the lock file pins,
 and deploys each skill.  Install the `apm` command line tool first:
 
-    brew install apm
+```shell
+brew install apm
+```
 
 After you clone the repository, fetch the skills:
 
-    ./refresh-agent-skills.sh
+```shell
+./refresh-agent-skills.sh
+```
 
 The skills are installed in "project" scope: APM deploys the canonical
 copy of each skill into `.agents/skills/`, and the refresh script links
@@ -87,7 +90,9 @@ Those directories are ignored by Git.
 The fetch also happens on its own in a devcontainer.  Elsewhere it
 happens after a checkout, once the Git hooks are installed:
 
-    ./gradlew installGitHooks
+```shell
+./gradlew installGitHooks
+```
 
 `apm.lock.yaml` is written by APM, and it is the only thing that should
 write it.
@@ -95,7 +100,9 @@ write it.
 To move the pin to a newer upstream release, change the `ref` in
 `apm.yml` to the release you want, and let APM re-resolve it:
 
-    apm update
+```shell
+apm update
+```
 
 That rewrites `apm.lock.yaml` to record the new commit and the new
 hashes.  Run `./refresh-agent-skills.sh` once afterwards, so that the
@@ -118,8 +125,7 @@ Apache License, Version 2.0.  Each skill records its license in the
 front matter of its `SKILL.md` file.  You may obtain a copy of the
 license at <https://www.apache.org/licenses/LICENSE-2.0>.
 
-DOs and DON'Ts
---------------
+## DOs and DON'Ts
 
 * DO format your Java and Kotlin code using [Google Java
   Format](https://github.com/google/google-java-format) and
@@ -151,8 +157,7 @@ DOs and DON'Ts
   you believe there's a problem with them, file an issue and we'll be
   happy to discuss it.
 
-Guiding Principles
-------------------
+## Guiding Principles
 
 * We allow anyone to participate in our projects. Tasks can be carried
   out by anyone that demonstrates the capability to complete them.
