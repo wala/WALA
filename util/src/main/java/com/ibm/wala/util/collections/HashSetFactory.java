@@ -20,6 +20,7 @@ import java.util.Set;
 import java.util.stream.Collector;
 import java.util.stream.Collectors;
 import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A debugging aid. When HashSetFactory.DEBUG is set, this class creates ParanoidHashSets.
@@ -42,9 +43,11 @@ public class HashSetFactory {
   }
 
   /**
-   * @return A ParanoidHashSet if DEBUG = true, a java.util.HashSet otherwise
+   * Creates an empty hash set. A nullable element type permits a null element.
+   *
+   * @return a {@link ParanoidHashSet} if {@link #DEBUG} is {@code true}, or a {@link LinkedHashSet}
    */
-  public static <T> HashSet<T> make() {
+  public static <T extends @Nullable Object> HashSet<T> make() {
     if (DEBUG) {
       return new ParanoidHashSet<>();
     } else {
