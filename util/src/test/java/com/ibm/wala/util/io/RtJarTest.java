@@ -10,17 +10,19 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.jar.JarFile;
 import java.util.jar.JarOutputStream;
+import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.api.parallel.Isolated;
 
-@Isolated
+@Isolated("Command tests temporarily replace System.err and change sun.boot.class.path")
 class RtJarTest {
 
   private static final String BOOT_CLASS_PATH = "sun.boot.class.path";
@@ -69,17 +71,17 @@ class RtJarTest {
 
   @Test
   void printsNothingWhenBootClassPathIsAbsent() {
-    assertThat(runMain(null)).isEmpty();
+    assertThat(runMainWithBootClassPath(null)).isEmpty();
   }
 
   @Test
   void printsNothingWhenBootClassPathIsEmpty() {
-    assertThat(runMain("")).isEmpty();
+    assertThat(runMainWithBootClassPath("")).isEmpty();
   }
 
   @Test
   void printsNothingWhenBootClassPathContainsOnlyUnrelatedJars() throws IOException {
-    assertThat(runMain(writeJar("other.jar").toString())).isEmpty();
+    assertThat(runMain(writeJar("other.jar"))).isEmpty();
   }
 
   @Test
@@ -89,25 +91,19 @@ class RtJarTest {
     Path runtimeJar = writeJar("core.jar");
     Path laterRuntimeJar = writeJar("rt.jar");
 
-    String bootClassPath =
-        String.join(
-            File.pathSeparator,
-            nonJar.toString(),
-            otherJar.toString(),
-            runtimeJar.toString(),
-            laterRuntimeJar.toString());
-    assertThat(runMain(bootClassPath)).isEqualTo(runtimeJar + System.lineSeparator());
+    assertThat(runMain(nonJar, otherJar, runtimeJar, laterRuntimeJar))
+        .isEqualTo(runtimeJar + System.lineSeparator());
   }
 
   @Test
   void printsRtJarOnBootClassPath() throws IOException {
     Path runtimeJar = writeJar("rt.jar");
-    assertThat(runMain(runtimeJar.toString())).isEqualTo(runtimeJar + System.lineSeparator());
+    assertThat(runMain(runtimeJar)).isEqualTo(runtimeJar + System.lineSeparator());
   }
 
   @Test
   void reportsFailureToOpenJarOnBootClassPath() {
-    String missingJar = tempDir.resolve("missing.jar").toString();
+    Path missingJar = tempDir.resolve("missing.jar");
     assertThatThrownBy(() -> runMain(missingJar))
         .isInstanceOf(RuntimeException.class)
         .hasCauseInstanceOf(IOException.class);
@@ -121,7 +117,12 @@ class RtJarTest {
     return path;
   }
 
-  private static String runMain(@Nullable String bootClassPath) {
+  private static String runMain(Path... entries) {
+    return runMainWithBootClassPath(
+        Arrays.stream(entries).map(Path::toString).collect(Collectors.joining(File.pathSeparator)));
+  }
+
+  private static String runMainWithBootClassPath(@Nullable String bootClassPath) {
     String previousBootClassPath = System.getProperty(BOOT_CLASS_PATH);
     PrintStream previousErr = System.err;
     ByteArrayOutputStream output = new ByteArrayOutputStream();
