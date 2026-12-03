@@ -43,9 +43,7 @@ public class HashSetFactory {
   }
 
   /**
-   * Creates an empty hash set. A nullable element type permits a null element.
-   *
-   * @return a {@link ParanoidHashSet} if {@link #DEBUG} is {@code true}, or a {@link LinkedHashSet}
+   * @return A ParanoidHashSet if DEBUG = true, a java.util.HashSet otherwise
    */
   public static <T extends @Nullable Object> HashSet<T> make() {
     if (DEBUG) {

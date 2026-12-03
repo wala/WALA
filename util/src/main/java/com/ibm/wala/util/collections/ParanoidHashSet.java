@@ -19,7 +19,11 @@ import java.util.Set;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
-/** A hash set that checks non-null elements for identity hash codes and excessive collisions. */
+/**
+ * a debugging aid. This implementation complains if you stick an object in here which appears to
+ * use System.identityHashCode(), or if it detects more than BAD_HC collisions in the Set (possibly
+ * indicated a bad hash function)
+ */
 public class ParanoidHashSet<T extends @Nullable Object> extends LinkedHashSet<T> {
   @Serial private static final long serialVersionUID = 30919839181133333L;
 
