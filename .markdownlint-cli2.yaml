@@ -1,7 +1,0 @@
-$schema: https://raw.githubusercontent.com/DavidAnson/markdownlint-cli2/main/schema/markdownlint-cli2-config-schema.json
-noBanner: true
-noProgress: true
-showFound: false
-config:
-  no-duplicate-heading:
-    siblings_only: true

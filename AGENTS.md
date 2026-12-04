@@ -74,7 +74,7 @@ and reports for a test run.
   `NullabilityUtil.castToNonNull` for casts NullAway can't verify.
 - Every source set is also compiled with the Eclipse compiler (ECJ), which adds
   its own diagnostics as errors.
-- `lintMarkdown` lints Markdown files.
+- `spotlessCheck` lints Markdown files with markdown-lint.
 - `checkGitCleanliness` fails if the build leaves tracked files modified or
   untracked files behind.
 

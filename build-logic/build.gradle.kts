@@ -15,11 +15,11 @@ private fun Provider<PluginDependency>.asDependency() = map {
 
 dependencies {
   implementation(libs.jgit)
+  implementation(libs.markdownlint.spotless)
   implementation(libs.plugins.eclipse.mavencentral.asDependency())
   implementation(libs.plugins.errorprone.asDependency())
   implementation(libs.plugins.jmh.asDependency())
   implementation(libs.plugins.maven.publish.asDependency())
-  implementation(libs.plugins.node.asDependency())
   implementation(libs.plugins.spotless.asDependency())
 }
 
