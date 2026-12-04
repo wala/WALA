@@ -17,33 +17,28 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Map;
 import java.util.function.Predicate;
-import org.jspecify.annotations.NullUnmarked;
 import org.jspecify.annotations.Nullable;
 
 /** Misc SQL-like support for queries on tables */
 public class Query {
 
   /**
-   * SELECT * from t where column=value
+   * Returns rows whose populated filter cell equals the supplied value.
    *
-   * @throws IllegalArgumentException if t == null
+   * <p>Missing filter cells are skipped even when the supplied value is null. An unknown column
+   * yields no matches.
+   *
+   * @throws IllegalArgumentException if the table is null
    */
-  @NullUnmarked
   public static <T> Collection<Map<String, @Nullable T>> selectStarWhereEquals(
-      Table<T> t, String column, T value) throws IllegalArgumentException {
-    checkArgument(t != null, "t == null");
-    Collection<Map<String, @Nullable T>> result = new ArrayList<>();
-    for (int i = 0; i < t.getNumberOfRows(); i++) {
-      Map<String, @Nullable T> p = t.row2Map(i);
-      if (p.get(column).equals(value)) {
-        result.add(p);
-      }
-    }
-    return result;
+      Table<T> t, String column, @Nullable T value) throws IllegalArgumentException {
+    return selectStarWhere(t, column, cell -> cell != null && cell.equals(value));
   }
 
-  /** SELECT attribute FROM t where column=value */
-  @SuppressWarnings("NullAway") // to enable JSpecifyExperimental
+  /**
+   * Returns distinct attribute values from rows whose populated filter cell equals the supplied
+   * value. A missing attribute contributes {@code null}.
+   */
   public static <T> Collection<@Nullable T> selectWhereEquals(
       Table<T> t, String attribute, String column, T value) {
     Collection<Map<String, @Nullable T>> rows = selectStarWhereEquals(t, column, value);
@@ -54,16 +49,17 @@ public class Query {
     return result;
   }
 
-  /** SELECT attribute FROM t where P(column) */
-  @SuppressWarnings("NullAway") // to enable JSpecifyExperimental
+  /**
+   * Returns rows whose filter cell satisfies the predicate. The predicate receives {@code null} for
+   * missing cells.
+   */
   public static <T> Collection<Map<String, @Nullable T>> selectStarWhere(
       Table<T> t, String column, Predicate<@Nullable T> P) {
     checkArgument(t != null, "t == null");
     Collection<Map<String, @Nullable T>> c = new ArrayList<>();
     for (int i = 0; i < t.getNumberOfRows(); i++) {
       Map<String, @Nullable T> p = t.row2Map(i);
-      T s = p.get(column);
-      if (P.test(s)) {
+      if (P.test(p.get(column))) {
         c.add(p);
       }
     }
