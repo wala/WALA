@@ -37,11 +37,6 @@ class QueryTest {
   }
 
   @Test
-  void comparingToNullDoesNotSelectMissingFilterCells() {
-    assertThat(Query.selectStarWhereEquals(tableWithMissingCells(), "optional", null)).isEmpty();
-  }
-
-  @Test
   void equalitySelectionWithUnknownColumnReturnsNoRows() {
     assertThat(Query.selectStarWhereEquals(tableWithMissingCells(), "unknown", "present"))
         .isEmpty();

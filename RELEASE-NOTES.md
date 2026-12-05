@@ -167,7 +167,8 @@ An unknown filter column yields no matches. Both cases previously could
 throw `NullPointerException`.
 
 **Breaking for nullness-checked code.** `Query.selectStarWhereEquals` requires
-a non-null table and column name.
+a non-null table, column name, and comparison value. To find missing cells
+in a known column, use `Query.selectStarWhere(table, column, Objects::isNull)`.
 
 #### Empty hash sets can use nullable element types
 

@@ -25,13 +25,12 @@ public class Query {
   /**
    * Returns rows whose populated filter cell equals the supplied value.
    *
-   * <p>Missing filter cells are skipped even when the supplied value is null. An unknown column
-   * yields no matches.
+   * <p>Skips rows with missing filter cells. An unknown column yields no matches.
    *
    * @throws IllegalArgumentException if the table is null
    */
   public static <T> Collection<Map<String, @Nullable T>> selectStarWhereEquals(
-      Table<T> t, String column, @Nullable T value) throws IllegalArgumentException {
+      Table<T> t, String column, T value) throws IllegalArgumentException {
     return selectStarWhere(t, column, cell -> cell != null && cell.equals(value));
   }
 
