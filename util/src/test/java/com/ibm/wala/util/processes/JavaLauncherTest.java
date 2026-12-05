@@ -5,48 +5,31 @@ import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 
 import java.util.List;
 import java.util.logging.Logger;
-import org.jspecify.annotations.Nullable;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Isolated;
+import org.junit.jupiter.api.util.ClearSystemProperty;
+import org.junit.jupiter.api.util.SetSystemProperty;
 
 @Isolated("Changes the java.class.path system property")
 class JavaLauncherTest {
 
   private static final String CLASS_PATH = "java.class.path";
 
-  private @Nullable String previousClasspath;
-
-  @BeforeEach
-  void saveClasspath() {
-    previousClasspath = System.getProperty(CLASS_PATH);
-  }
-
-  @AfterEach
-  void restoreClasspath() {
-    if (previousClasspath == null) {
-      System.clearProperty(CLASS_PATH);
-    } else {
-      System.setProperty(CLASS_PATH, previousClasspath);
-    }
-  }
-
   @Test
+  @SetSystemProperty(key = CLASS_PATH, value = "parent.jar")
   void inheritsClasspathFromSystemProperty() {
-    System.setProperty(CLASS_PATH, "parent.jar");
     assertThat(launcher(true).makeClasspath()).isEqualTo("parent.jar");
   }
 
   @Test
+  @SetSystemProperty(key = CLASS_PATH, value = "")
   void inheritsEmptyClasspath() {
-    System.setProperty(CLASS_PATH, "");
     assertThat(launcher(true).makeClasspath()).isEmpty();
   }
 
   @Test
+  @ClearSystemProperty(key = CLASS_PATH)
   void requiresClasspathPropertyOnlyWhenInheriting() {
-    System.clearProperty(CLASS_PATH);
     assertThatNullPointerException().isThrownBy(launcher(true)::makeClasspath);
     assertThat(launcher(false).makeClasspath()).isEmpty();
   }
