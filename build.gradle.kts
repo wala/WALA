@@ -3,10 +3,14 @@
 //  plugin configuration must precede everything else
 //
 
+import com.appmattus.markdown.rules.ConsistentUlStyleRule
+import com.appmattus.markdown.rules.LineLengthRule
+import com.appmattus.markdown.rules.LowerCaseFilenameRule
+import com.appmattus.markdown.rules.NoDuplicateHeaderRule
+import com.appmattus.markdown.rules.config.UnorderedListStyle
+import com.appmattus.markdown.spotless.MarkdownLintStep
 import com.autonomousapps.tasks.BuildHealthTask
 import com.github.benmanes.gradle.versions.updates.DependencyUpdatesTask
-import com.ibm.wala.gradle.LintMarkdown
-import org.gradle.api.GradleException
 import org.gradle.api.JavaVersion.VERSION_21
 import org.gradle.language.base.plugins.LifecycleBasePlugin.CHECK_TASK_NAME
 
@@ -14,7 +18,6 @@ plugins {
   idea
   alias(libs.plugins.dependency.analysis)
   alias(libs.plugins.file.lister)
-  alias(libs.plugins.node)
   alias(libs.plugins.shellcheck)
   alias(libs.plugins.version.catalog.update)
   alias(libs.plugins.versions)
@@ -60,16 +63,25 @@ shellcheck {
       }
 }
 
-// Markdown
-
-node {
-  download = true
-  version = "24.14.0"
+spotless {
+  format("markdown") {
+    target("*.md")
+    addStep(
+        MarkdownLintStep.create(layout.projectDirectory.asFile) {
+          +ConsistentUlStyleRule(UnorderedListStyle.Consistent)
+          +LineLengthRule(codeBlocks = false, headings = false) {
+            // `RELEASE-NOTES.md` contains one very wide table. `LineLengthRule(tables = false)`
+            // should ignore that table, but it doesn't. So we just exclude the file entirely.
+            excludes = listOf(".*/RELEASE-NOTES\\.md")
+          }
+          +LowerCaseFilenameRule { active = false }
+          +NoDuplicateHeaderRule(true)
+        },
+    )
+  }
 }
 
-val lintMarkdown = tasks.register<LintMarkdown>("lintMarkdown")
-
-tasks.named(CHECK_TASK_NAME) { dependsOn(tasks.withType<BuildHealthTask>(), lintMarkdown) }
+tasks.named(CHECK_TASK_NAME) { dependsOn(tasks.withType<BuildHealthTask>()) }
 
 tasks.named("shellcheck") { group = "verification" }
 

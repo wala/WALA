@@ -192,7 +192,8 @@ Code checked by a nullness analyzer must supply non-null values.
 #### `SparseNumberedLabeledEdgeManager.addEdge` requires a default or explicit label
 
 **Breaking:**
-`com.ibm.wala.util.graph.labeled.SparseNumberedLabeledEdgeManager.addEdge(src, dst)`
+`com.ibm.wala.util.graph.labeled.SparseNumberedLabeledEdgeManager.addEdge(src,
+dst)`
 now throws `IllegalArgumentException` with the message
 `no default label configured` when no default label was configured,
 regardless of whether JVM assertions are enabled. Previously, this case
@@ -271,7 +272,8 @@ safer.
 
 The `Assertions.UNREACHABLE()`, `Assertions.UNREACHABLE(String)`, and
 `Assertions.UNREACHABLE(Object)` methods now return a generic type `<T>`
-instead of `void`. This allows callers to write `return Assertions.UNREACHABLE(…)`
+instead of `void`. This allows callers to write `return
+Assertions.UNREACHABLE(…)`
 in methods that return a value, eliminating the previously required pattern of
 calling `Assertions.UNREACHABLE()` followed by a separate `return null;` (or
 similar unreachable-`return` statement).
@@ -458,7 +460,8 @@ The remaining methods were simplified without behavioral changes:
 
 * `readBytes` uses `InputStream.readAllBytes()`,
 * `writeFile` uses `Files.writeString`,
-* `createFile` uses `MoreFiles.createParentDirectories` / `Files.createFile`, and
+* `createFile` uses `MoreFiles.createParentDirectories` / `Files.createFile`,
+  and
 * `recurseFiles` uses `Files.walk`.
 
 **Effect for third-party consumers:** `deleteContents` deletes as much as it

@@ -41,6 +41,7 @@ junit-platform-engine = { module = "org.junit.platform:junit-platform-engine" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
 #noinspection UnusedVersionCatalogEntry
 junit-vintage-engine = { module = "org.junit.vintage:junit-vintage-engine" }
+markdownlint-spotless = "com.appmattus.markdownlint:spotless:1.0.1"
 netbeans-java-cup = "org.netbeans.external:java-cup-11a:RELEASE290"
 #noinspection UnusedVersionCatalogEntry
 nullaway = { module = "com.uber.nullaway:nullaway", version.ref = "nullaway" }
@@ -52,13 +53,12 @@ rhino = "org.mozilla:rhino:1.9.2"
 slf4j-api = "org.slf4j:slf4j-api:2.0.20"
 
 [plugins]
-dependency-analysis = "com.autonomousapps.dependency-analysis:3.20.4"
+dependency-analysis = "com.autonomousapps.dependency-analysis:3.21.0"
 eclipse-mavencentral = "com.diffplug.eclipse.mavencentral:4.4.1"
 errorprone = "net.ltgt.errorprone:5.2.0"
 file-lister = "all.shared.gradle.file-lister:1.0.2"
 jmh = "me.champeau.jmh:0.7.4"
 maven-publish = "com.vanniktech.maven.publish:0.37.0"
-node = "com.github.node-gradle.node:7.1.0"
 shellcheck = "com.felipefzdz.gradle.shellcheck:1.5.1"
 spotless = "com.diffplug.spotless:8.12.0"
 version-catalog-update = "nl.littlerobots.version-catalog-update:1.1.2"

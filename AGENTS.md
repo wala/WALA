@@ -73,8 +73,8 @@ and reports for a test run.
   the `com.ibm.wala.gradle.NullAway` plugin (currently `util`). Use
   `NullabilityUtil.castToNonNull` for casts NullAway can't verify.
 - Every source set is also compiled with the Eclipse compiler (ECJ), which adds
-  its own lint warnings as errors.
-- `lintMarkdown` lints Markdown files.
+  its own diagnostics as errors.
+- `spotlessCheck` lints Markdown files with markdown-lint.
 - `checkGitCleanliness` fails if the build leaves tracked files modified or
   untracked files behind.
 

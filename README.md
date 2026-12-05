@@ -37,8 +37,8 @@ WALA features include:
 
 ## Getting Started
 
-The fastest way to get started with WALA is to [use the packages in Maven
-Central](https://github.com/wala/WALA/wiki/Getting-Started#quick-start-using-maven-central-packages).
+The fastest way to get started with WALA is to
+[use the packages in Maven Central](https://github.com/wala/WALA/wiki/Getting-Started#quick-start-using-maven-central-packages).
 See the [WALA-start](https://github.com/wala/WALA-start) repo for a
 Gradle-based example.  We are actively re-organizing the deeper wiki
 technical documentation.  In the meantime, you can check out tutorial
