@@ -50,8 +50,16 @@ public class Query {
   }
 
   /**
-   * Returns rows whose filter cell satisfies the predicate. The predicate receives {@code null} for
-   * missing cells.
+   * Selects rows by applying a predicate to the value in the specified column.
+   *
+   * @param <T> the type of a populated table cell
+   * @param t the table whose rows are searched
+   * @param column the name of the column whose cell value is passed to the predicate
+   * @param P a test that returns {@code true} to include a row. It receives {@code null} for a
+   *     missing cell or an unknown column.
+   * @return one map per matching row, in table order. Each map contains every column name and its
+   *     cell value, with {@code null} for missing cells.
+   * @throws IllegalArgumentException if the table is null
    */
   public static <T> Collection<Map<String, @Nullable T>> selectStarWhere(
       Table<T> t, String column, Predicate<@Nullable T> P) {
