@@ -10,28 +10,27 @@
  */
 package com.ibm.wala.util.collections;
 
-import static com.google.common.base.Preconditions.checkArgument;
-
-import com.ibm.wala.util.debug.UnimplementedError;
 import java.io.Serial;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * a debugging aid. This implementation complains if you stick an object in here which appears to
  * use System.identityHashCode(), or if it detects more than BAD_HC collisions in the Set (possibly
  * indicated a bad hash function)
  */
-public class ParanoidHashSet<T> extends LinkedHashSet<T> {
+public class ParanoidHashSet<T extends @Nullable Object> extends LinkedHashSet<T> {
   @Serial private static final long serialVersionUID = 30919839181133333L;
 
   /** A mapping from Integer (hashcode) -&gt; Set of objects */
-  private final Map<Integer, Set<T>> hcFreq;
+  private final Map<Integer, Set<@NonNull T>> hcFreq;
 
-  /** If a hash set contains more than this number of items with the same hash code, complain. */
+  /** Maximum number of insertions tracked for each hash code. */
   private final int BAD_HC = 3;
 
   /**
@@ -53,20 +52,21 @@ public class ParanoidHashSet<T> extends LinkedHashSet<T> {
   }
 
   /**
-   * @throws UnimplementedError if there's a bad hash code problem
+   * Adds an element and checks hash codes for non-null elements.
+   *
+   * @throws AssertionError if assertions are enabled and the element inherits {@link
+   *     Object#hashCode()} or its insertion exceeds the tracked collision limit
    */
   @Override
   public boolean add(T arg0) {
-    checkArgument(arg0 != null, "arg0 is null");
-
     ParanoidHashMap.assertOverridesHashCode(arg0);
     boolean result = super.add(arg0);
-    if (result) {
+    if (result && arg0 != null) {
 
       int hc = arg0.hashCode();
-      Set<T> s = hcFreq.get(hc);
+      Set<@NonNull T> s = hcFreq.get(hc);
       if (s == null) {
-        HashSet<T> h = new LinkedHashSet<>(1);
+        HashSet<@NonNull T> h = new LinkedHashSet<>(1);
         h.add(arg0);
         hcFreq.put(hc, h);
       } else {

@@ -17,33 +17,27 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Map;
 import java.util.function.Predicate;
-import org.jspecify.annotations.NullUnmarked;
 import org.jspecify.annotations.Nullable;
 
 /** Misc SQL-like support for queries on tables */
 public class Query {
 
   /**
-   * SELECT * from t where column=value
+   * Returns rows whose populated filter cell equals the supplied value.
    *
-   * @throws IllegalArgumentException if t == null
+   * <p>Skips rows with missing filter cells. An unknown column yields no matches.
+   *
+   * @throws IllegalArgumentException if the table is null
    */
-  @NullUnmarked
   public static <T> Collection<Map<String, @Nullable T>> selectStarWhereEquals(
       Table<T> t, String column, T value) throws IllegalArgumentException {
-    checkArgument(t != null, "t == null");
-    Collection<Map<String, @Nullable T>> result = new ArrayList<>();
-    for (int i = 0; i < t.getNumberOfRows(); i++) {
-      Map<String, @Nullable T> p = t.row2Map(i);
-      if (p.get(column).equals(value)) {
-        result.add(p);
-      }
-    }
-    return result;
+    return selectStarWhere(t, column, cell -> cell != null && cell.equals(value));
   }
 
-  /** SELECT attribute FROM t where column=value */
-  @SuppressWarnings("NullAway") // to enable JSpecifyExperimental
+  /**
+   * Returns distinct attribute values from rows whose populated filter cell equals the supplied
+   * value. A missing attribute contributes {@code null}.
+   */
   public static <T> Collection<@Nullable T> selectWhereEquals(
       Table<T> t, String attribute, String column, T value) {
     Collection<Map<String, @Nullable T>> rows = selectStarWhereEquals(t, column, value);
@@ -54,16 +48,25 @@ public class Query {
     return result;
   }
 
-  /** SELECT attribute FROM t where P(column) */
-  @SuppressWarnings("NullAway") // to enable JSpecifyExperimental
+  /**
+   * Selects rows by applying a predicate to the value in the specified column.
+   *
+   * @param <T> the type of a populated table cell
+   * @param t the table whose rows are searched
+   * @param column the name of the column whose cell value is passed to the predicate
+   * @param P a test that returns {@code true} to include a row. It receives {@code null} for a
+   *     missing cell or an unknown column.
+   * @return one map per matching row, in table order. Each map contains every column name and its
+   *     cell value, with {@code null} for missing cells.
+   * @throws IllegalArgumentException if the table is null
+   */
   public static <T> Collection<Map<String, @Nullable T>> selectStarWhere(
       Table<T> t, String column, Predicate<@Nullable T> P) {
     checkArgument(t != null, "t == null");
     Collection<Map<String, @Nullable T>> c = new ArrayList<>();
     for (int i = 0; i < t.getNumberOfRows(); i++) {
       Map<String, @Nullable T> p = t.row2Map(i);
-      T s = p.get(column);
-      if (P.test(s)) {
+      if (P.test(p.get(column))) {
         c.add(p);
       }
     }

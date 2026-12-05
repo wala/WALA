@@ -157,8 +157,23 @@ also declare their existing nullable results:
 Callers must handle nullable lookup results and use nullable value or element
 types for returned maps and collections. Predicates passed to
 `Query.selectStarWhere` must accept null for missing cells. `Table.addRow` and
-`removeRow` now accept maps with nullable values. Lookup and query results at
-runtime are unchanged.
+`removeRow` now accept maps with nullable values.
+
+#### Equality queries skip rows with missing filter cells
+
+`Query.selectStarWhereEquals`, `Query.selectWhereEquals`, and both
+`Query.viewWhereEquals` overloads skip rows with a missing filter cell.
+An unknown filter column yields no matches. Both cases previously could
+throw `NullPointerException`.
+
+**Breaking for nullness-checked code.** `Query.selectStarWhereEquals` requires
+a non-null table, column name, and comparison value. To find missing cells
+in a known column, use `Query.selectStarWhere(table, column, Objects::isNull)`.
+
+#### Empty hash sets can use nullable element types
+
+`HashSetFactory.make()` supports nullable element types.
+`ParanoidHashSet` now accepts a null element.
 
 #### `MultiMap.get(null)` never creates a mapping
 
