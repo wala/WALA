@@ -11,10 +11,10 @@
 package com.ibm.wala.util.intset;
 
 import static com.google.common.base.Preconditions.checkArgument;
+import static com.ibm.wala.util.nullability.NullabilityUtil.castToNonNull;
 
 import com.ibm.wala.util.debug.Assertions;
 import java.io.Serial;
-import org.jspecify.annotations.NullUnmarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -62,7 +62,6 @@ public class MutableSparseIntSet extends SparseIntSet implements MutableIntSet {
     size = 0;
   }
 
-  @NullUnmarked
   @Override
   public boolean remove(int value) {
     if (elements != null) {
@@ -150,34 +149,34 @@ public class MutableSparseIntSet extends SparseIntSet implements MutableIntSet {
   /**
    * @throws IllegalArgumentException if that == null
    */
-  @NullUnmarked
   @Override
   @SuppressWarnings("unused")
   public void copySet(@Nullable IntSet that) throws IllegalArgumentException {
     checkArgument(that != null, "that == null");
     if (that instanceof SparseIntSet set) {
-      if (set.elements != null) {
-        // SJF: clone is performance problem. don't use it.
-        // elements = set.elements.clone();
-        elements = new int[set.elements.length];
-        System.arraycopy(set.elements, 0, elements, 0, set.size);
+      int[] source = set.elements;
+      if (source != null) {
+        int[] newElements = new int[source.length];
+        System.arraycopy(source, 0, newElements, 0, set.size);
+        elements = newElements;
         size = set.size;
       } else {
         elements = null;
         size = 0;
       }
     } else {
-      elements = new int[that.size()];
-      size = that.size();
+      int[] newElements = new int[that.size()];
       that.foreach(
           new IntSetAction() {
             private int index = 0;
 
             @Override
             public void act(int i) {
-              elements[index++] = i;
+              newElements[index++] = i;
             }
           });
+      elements = newElements;
+      size = newElements.length;
     }
     if (DEBUG_LARGE && size() > TRAP_SIZE) {
       Assertions.UNREACHABLE();
@@ -189,7 +188,7 @@ public class MutableSparseIntSet extends SparseIntSet implements MutableIntSet {
     checkArgument(set != null, "null set");
     if (set instanceof SparseIntSet sparseIntSet) {
       intersectWith(sparseIntSet);
-    } else {
+    } else if (elements != null) {
       int j = 0;
       for (int i = 0; i < size; i++)
         if (set.contains(elements[i])) {
@@ -199,7 +198,6 @@ public class MutableSparseIntSet extends SparseIntSet implements MutableIntSet {
     }
   }
 
-  @NullUnmarked
   public void intersectWith(SparseIntSet that) {
     checkArgument(that != null, "null set");
     if (this.isEmpty()) {
@@ -212,21 +210,24 @@ public class MutableSparseIntSet extends SparseIntSet implements MutableIntSet {
       return;
     }
 
+    int[] ar = castToNonNull(elements);
+    int[] br = castToNonNull(that.elements);
     // some simple optimizations
     if (size == 1) {
-      if (!that.contains(elements[0])) {
+      if (!that.contains(ar[0])) {
         elements = null;
         size = 0;
       }
       return;
     }
     if (that.size == 1) {
-      if (contains(that.elements[0])) {
+      if (contains(br[0])) {
         if (size > getInitialNonEmptySize()) {
-          elements = new int[getInitialNonEmptySize()];
+          ar = new int[getInitialNonEmptySize()];
         }
+        ar[0] = br[0];
+        elements = ar;
         size = 1;
-        elements[0] = that.elements[0];
       } else {
         elements = null;
         size = 0;
@@ -234,10 +235,8 @@ public class MutableSparseIntSet extends SparseIntSet implements MutableIntSet {
       return;
     }
 
-    int[] ar = this.elements;
     int ai = 0;
     int al = size;
-    int[] br = that.elements;
     int bi = 0;
     int bl = that.size;
     int[] cr = null; // allocate on demand
@@ -307,12 +306,12 @@ public class MutableSparseIntSet extends SparseIntSet implements MutableIntSet {
       return false;
     }
 
+    int[] br = castToNonNull(that.elements);
     // common-case optimization
     if (that.size == 1) {
-      return add(that.elements[0]);
+      return add(br[0]);
     }
 
-    int[] br = that.elements;
     int bl = that.size();
 
     return addAll(br, bl);
@@ -320,7 +319,7 @@ public class MutableSparseIntSet extends SparseIntSet implements MutableIntSet {
 
   @SuppressWarnings("unused")
   private boolean addAll(int[] that, int thatSize) {
-    int[] ar = this.elements;
+    int[] ar = castToNonNull(elements);
     int ai = 0;
     final int al = size();
     int bi = 0;
@@ -385,6 +384,9 @@ public class MutableSparseIntSet extends SparseIntSet implements MutableIntSet {
 
   public void removeAll(BitVectorIntSet v) {
     checkArgument(v != null, "null v");
+    if (elements == null) {
+      return;
+    }
     int ai = 0;
     for (int i = 0; i < size; i++) {
       if (!v.contains(elements[i])) {
@@ -396,6 +398,9 @@ public class MutableSparseIntSet extends SparseIntSet implements MutableIntSet {
 
   public <T extends BitVectorBase<T>> void removeAll(T v) {
     checkArgument(v != null, "null v");
+    if (elements == null) {
+      return;
+    }
     int ai = 0;
     for (int i = 0; i < size; i++) {
       if (!v.get(elements[i])) {
