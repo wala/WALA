@@ -10,6 +10,8 @@
  */
 package com.ibm.wala.util;
 
+import static java.util.Objects.requireNonNull;
+
 import java.io.IOException;
 import java.nio.file.FileSystem;
 import java.nio.file.FileSystemAlreadyExistsException;
@@ -29,24 +31,21 @@ public class PlatformUtil {
   private static final FileSystem JRT_FILE_SYSTEM = initJrtFileSystem();
 
   /** are we running on Mac OS X? */
-  @SuppressWarnings("NullAway") // to enable JSpecifyExperimental
   public static boolean onMacOSX() {
-    String osname = System.getProperty("os.name");
+    String osname = requireNonNull(System.getProperty("os.name"));
     return osname.toLowerCase().contains("mac");
     // return System.getProperty("mrj.version") != null;
   }
 
   /** are we running on Linux? */
-  @SuppressWarnings("NullAway") // to enable JSpecifyExperimental
   public static boolean onLinux() {
-    String osname = System.getProperty("os.name");
+    String osname = requireNonNull(System.getProperty("os.name"));
     return osname.equalsIgnoreCase("linux");
   }
 
   /** are we running on Windows? */
-  @SuppressWarnings("NullAway") // to enable JSpecifyExperimental
   public static boolean onWindows() {
-    String osname = System.getProperty("os.name");
+    String osname = requireNonNull(System.getProperty("os.name"));
     return osname.toLowerCase().contains("windows");
   }
 
@@ -61,7 +60,6 @@ public class PlatformUtil {
    * @param justBase if {@code true}, only include {@code java.base}
    * @return array of module names from the {@code jrt:/modules} filesystem
    */
-  @SuppressWarnings("NullAway") // to enable JSpecifyExperimental
   public static String[] getJDKModuleNames(boolean justBase) {
     List<String> modules;
     try {
@@ -70,7 +68,9 @@ public class PlatformUtil {
       } else {
         try (Stream<Path> modulePaths = Files.list(JRT_FILE_SYSTEM.getPath("modules"))) {
           modules =
-              modulePaths.map(Path::getFileName).map(Path::toString).collect(Collectors.toList());
+              modulePaths
+                  .map(path -> requireNonNull(path.getFileName()).toString())
+                  .collect(Collectors.toList());
         }
       }
     } catch (IOException e) {
@@ -82,18 +82,8 @@ public class PlatformUtil {
   /**
    * @return the major version of the Java runtime we are running on.
    */
-  @SuppressWarnings("NullAway") // to enable JSpecifyExperimental
   public static int getJavaRuntimeVersion() {
-    String version = System.getProperty("java.version");
-    if (version.startsWith("1.")) {
-      version = version.substring(2, 3);
-    } else {
-      int dot = version.indexOf('.');
-      if (dot != -1) {
-        version = version.substring(0, dot);
-      }
-    }
-    return Integer.parseInt(version);
+    return Runtime.version().feature();
   }
 
   /** Returns the shared {@code jrt:/} filesystem for this JVM. Callers should not close it. */
