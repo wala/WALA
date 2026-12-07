@@ -4,6 +4,16 @@
 
 ### Functionality changes
 
+#### Sparse integer set backing arrays can be null
+
+**Breaking for nullness-checked subclasses.** `SparseIntSet.elements`
+declares that an empty set can have a null backing array. Check the array
+before accessing it in a subclass.
+
+`MutableSparseIntSet.copySet` preserves the values when a set is copied
+onto itself. `SparseIntSet.add` ignores unused backing array slots,
+including when it adds a value to a mutable sparse set after `clear()`.
+
 #### `RtJar` handles root paths and missing runtime JARs
 
 `RtJar.getRtJar` skips `JarFile` entries whose paths are filesystem roots

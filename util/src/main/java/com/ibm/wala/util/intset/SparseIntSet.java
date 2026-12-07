@@ -11,6 +11,7 @@
 package com.ibm.wala.util.intset;
 
 import static com.google.common.base.Preconditions.checkArgument;
+import static com.ibm.wala.util.nullability.NullabilityUtil.castToNonNull;
 
 import com.ibm.wala.util.debug.Assertions;
 import com.ibm.wala.util.debug.UnimplementedError;
@@ -18,7 +19,6 @@ import java.io.Serial;
 import java.util.NoSuchElementException;
 import java.util.StringTokenizer;
 import java.util.TreeSet;
-import org.jspecify.annotations.NullUnmarked;
 import org.jspecify.annotations.Nullable;
 
 /** A sparse ordered, duplicate-free, fully-encapsulated set of integers; not necessary mutable */
@@ -38,9 +38,8 @@ public class SparseIntSet implements IntSet {
 
   // TODO: I'm not thrilled with exposing these to subclasses, but
   // it seems expedient for now.
-  /** The backing store of int arrays */
-  @SuppressWarnings("NullAway.Init")
-  protected int[] elements;
+  /** The backing array. An empty set may have no backing array. */
+  protected int @Nullable [] elements;
 
   /** The number of entries in the backing store that are valid. */
   protected int size = 0;
@@ -61,7 +60,6 @@ public class SparseIntSet implements IntSet {
   }
 
   /** Subclasses should use this with extreme care. */
-  @NullUnmarked
   public SparseIntSet() {
     elements = null;
     this.size = 0;
@@ -71,7 +69,6 @@ public class SparseIntSet implements IntSet {
     cloneState(S);
   }
 
-  @NullUnmarked
   private void cloneState(SparseIntSet S) {
     if (S.elements != null) {
       elements = S.elements.clone();
@@ -86,17 +83,18 @@ public class SparseIntSet implements IntSet {
     if (S instanceof SparseIntSet sparseIntSet) {
       cloneState(sparseIntSet);
     } else {
-      elements = new int[S.size()];
-      size = S.size();
+      int[] newElements = new int[S.size()];
       S.foreach(
           new IntSetAction() {
             private int index = 0;
 
             @Override
             public void act(int i) {
-              elements[index++] = i;
+              newElements[index++] = i;
             }
           });
+      elements = newElements;
+      size = newElements.length;
     }
   }
 
@@ -142,14 +140,18 @@ public class SparseIntSet implements IntSet {
   private boolean sameValueInternal(SparseIntSet that) {
     if (size != that.size) {
       return false;
-    } else {
-      for (int i = 0; i < size; i++) {
-        if (elements[i] != that.elements[i]) {
-          return false;
-        }
-      }
+    }
+    if (size == 0) {
       return true;
     }
+    int[] left = castToNonNull(elements);
+    int[] right = castToNonNull(that.elements);
+    for (int i = 0; i < size; i++) {
+      if (left[i] != right[i]) {
+        return false;
+      }
+    }
+    return true;
   }
 
   @Override
@@ -218,9 +220,11 @@ public class SparseIntSet implements IntSet {
     checkArgument(B != null, "B is null");
     if (A.isEmpty()) {
       return new int[0];
-    } else if (B.isEmpty()) {
+    }
+    int[] ar = castToNonNull(A.elements);
+    if (B.isEmpty()) {
       int[] newElts = new int[A.size];
-      System.arraycopy(A.elements, 0, newElts, 0, A.size);
+      System.arraycopy(ar, 0, newElts, 0, A.size);
       return newElts;
     } else if (A.equals(B)) {
       return new int[0];
@@ -228,10 +232,9 @@ public class SparseIntSet implements IntSet {
       return new int[0];
     }
 
-    int[] ar = A.elements;
     int ai = 0;
     int al = A.size;
-    int[] br = B.elements;
+    int[] br = castToNonNull(B.elements);
     int bi = 0;
     int bl = B.size;
     int[] cr = new int[al];
@@ -398,15 +401,20 @@ public class SparseIntSet implements IntSet {
   @Override
   public void foreach(IntSetAction action) {
     checkArgument(action != null, "null action");
-    for (int i = 0; i < size; i++) action.act(elements[i]);
+    if (elements != null) {
+      for (int i = 0; i < size; i++) action.act(elements[i]);
+    }
   }
 
   /**
-   * @see com.ibm.wala.util.intset.IntSet#foreach(com.ibm.wala.util.intset.IntSetAction)
+   * @see IntSet#foreachExcluding(IntSet, IntSetAction)
    */
   @Override
   public void foreachExcluding(IntSet X, IntSetAction action) {
     checkArgument(action != null, "null action");
+    if (elements == null) {
+      return;
+    }
     for (int i = 0; i < size; i++) {
       if (!X.contains(elements[i])) {
         action.act(elements[i]);
@@ -424,22 +432,23 @@ public class SparseIntSet implements IntSet {
     if (s.elements == null) {
       return SparseIntSet.singleton(j);
     }
-    SparseIntSet result = new SparseIntSet(s.size + 1);
+    int[] resultElements = new int[s.size + 1];
+    SparseIntSet result = new SparseIntSet(resultElements);
     int k = 0;
     int m = 0;
-    while (k < s.elements.length && s.elements[k] < j) {
-      result.elements[k++] = s.elements[m++];
+    while (k < s.size && s.elements[k] < j) {
+      resultElements[k++] = s.elements[m++];
     }
     if (k == s.size) {
-      result.elements[k] = j;
+      resultElements[k] = j;
     } else {
       if (s.elements[k] == j) {
         result.size--;
       } else {
-        result.elements[k++] = j;
+        resultElements[k++] = j;
       }
       while (k < result.size) {
-        result.elements[k++] = s.elements[m++];
+        resultElements[k++] = s.elements[m++];
       }
     }
     return result;
@@ -464,6 +473,9 @@ public class SparseIntSet implements IntSet {
   }
 
   private boolean isSubsetInternal(BitVectorIntSet set) {
+    if (elements == null) {
+      return true;
+    }
     for (int i = 0; i < size; i++) {
       if (!set.contains(elements[i])) {
         return false;
@@ -479,6 +491,9 @@ public class SparseIntSet implements IntSet {
     } else if (set instanceof BimodalMutableIntSet) {
       return set.containsAny(this);
     } else {
+      if (elements == null) {
+        return false;
+      }
       for (int i = 0; i < size; i++) {
         if (set.contains(elements[i])) {
           return true;
@@ -490,6 +505,9 @@ public class SparseIntSet implements IntSet {
 
   public boolean containsAny(SparseIntSet set) throws IllegalArgumentException {
     checkArgument(set != null, "set == null");
+    if (elements == null || set.elements == null) {
+      return false;
+    }
     int i = 0;
     for (int j = 0; j < set.size; j++) {
       int x = set.elements[j];
@@ -511,7 +529,7 @@ public class SparseIntSet implements IntSet {
   public int[] toIntArray() {
     int[] result = new int[size];
     if (size > 0) {
-      System.arraycopy(elements, 0, result, 0, size);
+      System.arraycopy(castToNonNull(elements), 0, result, 0, size);
     }
     return result;
   }
