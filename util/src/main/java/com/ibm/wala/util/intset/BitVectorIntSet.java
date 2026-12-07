@@ -11,6 +11,7 @@
 package com.ibm.wala.util.intset;
 
 import static com.google.common.base.Preconditions.checkArgument;
+import static com.ibm.wala.util.nullability.NullabilityUtil.castToNonNull;
 
 import com.ibm.wala.util.debug.Assertions;
 import com.ibm.wala.util.debug.UnimplementedError;
@@ -71,8 +72,9 @@ public final class BitVectorIntSet implements MutableIntSet {
       } else {
         bitVector = new BitVector(s.max());
         populationCount = s.size;
+        int[] elements = castToNonNull(s.elements);
         for (int i = 0; i < s.size; i++) {
-          bitVector.set(s.elements[i]);
+          bitVector.set(elements[i]);
         }
       }
     } else if (set instanceof BimodalMutableIntSet bimodalMutableIntSet) {
