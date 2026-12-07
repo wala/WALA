@@ -16,7 +16,6 @@ import com.ibm.wala.util.debug.Assertions;
 import com.ibm.wala.util.debug.UnimplementedError;
 import java.io.Serial;
 import java.util.NoSuchElementException;
-import org.jspecify.annotations.NullUnmarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -347,9 +346,8 @@ public final class BitVectorIntSet implements MutableIntSet {
     return true;
   }
 
-  @NullUnmarked
   @Override
-  public boolean isSubset(@Nullable IntSet that) {
+  public boolean isSubset(IntSet that) {
     if (that instanceof BitVectorIntSet bitVectorIntSet) {
       return bitVector.isSubset(bitVectorIntSet.bitVector);
     } else if (that instanceof SparseIntSet sparseIntSet) {

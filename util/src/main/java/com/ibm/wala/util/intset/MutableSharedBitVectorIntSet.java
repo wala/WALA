@@ -11,13 +11,13 @@
 package com.ibm.wala.util.intset;
 
 import static com.google.common.base.Preconditions.checkArgument;
+import static com.ibm.wala.util.nullability.NullabilityUtil.castToNonNull;
 
 import com.ibm.wala.util.collections.CompoundIntIterator;
 import com.ibm.wala.util.collections.EmptyIntIterator;
 import com.ibm.wala.util.debug.Assertions;
 import com.ibm.wala.util.debug.UnimplementedError;
 import java.io.Serial;
-import org.jspecify.annotations.NullUnmarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -430,7 +430,7 @@ public final class MutableSharedBitVectorIntSet implements MutableIntSet {
   }
 
   /**
-   * @see com.ibm.wala.util.intset.IntSet#sameValue(com.ibm.wala.util.intset.IntSet)
+   * @see IntSet#isSubset(IntSet)
    */
   private boolean isSubset(MutableSharedBitVectorIntSet that) {
     if (size() > that.size()) {
@@ -473,7 +473,9 @@ public final class MutableSharedBitVectorIntSet implements MutableIntSet {
       } else {
         /* sharedPart != null, privatePart != null */
         if (that.privatePart == null) {
-          return privatePart.isSubset(that.sharedPart) && sharedPart.isSubset(that.sharedPart);
+          return that.sharedPart != null
+              && privatePart.isSubset(that.sharedPart)
+              && sharedPart.isSubset(that.sharedPart);
         } else {
           /* sharedPart != null, privatePart!= null, that.privatePart != null */
           if (that.sharedPart == null) {
@@ -597,8 +599,7 @@ public final class MutableSharedBitVectorIntSet implements MutableIntSet {
     return result;
   }
 
-  @NullUnmarked
-  private boolean addAllInternal(@Nullable SparseIntSet set) {
+  private boolean addAllInternal(SparseIntSet set) {
     if (privatePart == null) {
       if (sharedPart == null) {
         if (!set.isEmpty()) {
@@ -650,7 +651,8 @@ public final class MutableSharedBitVectorIntSet implements MutableIntSet {
     }
 
     if (set.sharedPart == null) {
-      return addAllInternal(set.privatePart);
+      // A nonempty set with no shared part has a private part.
+      return addAllInternal(castToNonNull(set.privatePart));
     } else {
       // set.sharedPart != null
       if (sameSharedPart(this, set)) {

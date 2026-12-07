@@ -15,8 +15,6 @@ import static com.google.common.base.Preconditions.checkArgument;
 import com.ibm.wala.util.debug.Assertions;
 import com.ibm.wala.util.debug.UnimplementedError;
 import java.io.Serial;
-import org.jspecify.annotations.NullUnmarked;
-import org.jspecify.annotations.Nullable;
 
 /**
  * An implementation of {@link MutableIntSet} that delegates to either a {@link MutableSparseIntSet}
@@ -147,9 +145,8 @@ public final class BimodalMutableIntSet implements MutableIntSet {
     return impl.contains(i);
   }
 
-  @NullUnmarked
   @Override
-  public @Nullable IntSet intersection(IntSet that) throws UnimplementedError {
+  public IntSet intersection(IntSet that) throws UnimplementedError {
     if (that instanceof BimodalMutableIntSet b) {
       return impl.intersection(b.impl);
     } else if (that instanceof BitVectorIntSet) {
