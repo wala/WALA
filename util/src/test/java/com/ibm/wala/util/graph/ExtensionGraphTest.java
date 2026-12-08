@@ -7,6 +7,7 @@ import static org.assertj.core.api.Assertions.allOf;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.not;
+import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import com.ibm.wala.util.graph.impl.ExtensionGraph;
 import com.ibm.wala.util.graph.impl.SlowSparseNumberedGraph;
@@ -53,6 +54,31 @@ class ExtensionGraphTest {
     assertThat(graph.getNumber("source")).as("number of source").isEqualTo(0);
     assertThat(graph.getPredNodeNumbers("target")).containsExactly(0);
     assertThat(graph.getSuccNodeNumbers("source")).containsExactly(1);
+  }
+
+  @Test
+  void removeEdgeUpdatesBothEndpoints() {
+    original.addNode("other");
+    original.addNode("source");
+    graph.addNode("target");
+    graph.addEdge("source", "target");
+    graph.addEdge("source", "other");
+    graph.addEdge("other", "target");
+
+    graph.removeEdge("source", "target");
+
+    assertSoftly(softly -> {
+      softly
+          .assertThat(graph.getSuccNodes("source"))
+          .toIterable()
+          .as("successors of source")
+          .containsExactly("other");
+      softly
+          .assertThat(graph.getPredNodes("target"))
+          .toIterable()
+          .as("predecessors of target")
+          .containsExactly("other");
+    });
   }
 
   @Test
