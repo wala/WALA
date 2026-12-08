@@ -50,9 +50,80 @@ class SemiSparseMutableIntSetTest {
     assertExhausted(iterator);
   }
 
+  @Test
+  void findsMembersInSparseOnlySet() {
+    var set = new SemiSparseMutableIntSet();
+    set.add(7);
+
+    // IntSetAssert.containsExactly uses foreach. Check contains(int) for sparse-only lookup.
+    IntSetAssert.assertThat(set).contains(7).doesNotContain(8);
+  }
+
+  @Test
+  void findsMembersInBothDenseAndSparseRanges() {
+    var set = denseSet();
+    set.remove(500);
+    set.add(1_000_000);
+
+    // Exercise contains(int) for a dense member, a sparse member, and a hole in the dense range.
+    IntSetAssert.assertThat(set).contains(499).contains(1_000_000).doesNotContain(500);
+  }
+
+  @Test
+  void iteratesSparseValuesAfterDenseRangeIsEmptied() {
+    var set = denseSet();
+    set.add(1_000_000);
+    set.intersectWith(SparseIntSet.singleton(1_000_000));
+
+    var iterator = set.intIterator();
+
+    assertThat(iterator.next()).isEqualTo(1_000_000);
+    assertExhausted(iterator);
+  }
+
+  @Test
+  void unionWithDenseOperandPreservesSparseValuesInsideAndOutsideItsRange() {
+    var set = new SemiSparseMutableIntSet();
+    set.add(500);
+    set.add(1_000_000);
+    var other = denseSet();
+    other.remove(500);
+
+    // addAll reports that the union grew the set. The unordered list comparison keeps
+    // duplicate iterator values visible when a sparse value moves into the dense range.
+    assertThat(set.addAll(other)).as("union adds dense values").isTrue();
+    assertThat(toList(set.intIterator()))
+        .containsExactlyInAnyOrderElementsOf(
+            IntStream.concat(IntStream.range(0, 1000), IntStream.of(1_000_000)).boxed().toList());
+  }
+
+  @Test
+  void unionOfDenseOperandsPreservesSparseValuesInsideAndOutsideMergedRange() {
+    var set = denseSet();
+    set.remove(500);
+    var other = denseSetStartingAt(10_000);
+    other.add(500);
+    other.add(1_000_000);
+
+    // The union grows the set and fills the hole at 500 with the operand's sparse value.
+    // Compare all iterator values to catch loss or duplication when the ranges merge.
+    assertThat(set.addAll(other)).as("union adds dense and sparse values").isTrue();
+    assertThat(toList(set.intIterator()))
+        .containsExactlyInAnyOrderElementsOf(
+            IntStream.concat(
+                    IntStream.concat(IntStream.range(0, 1000), IntStream.range(10_000, 11_000)),
+                    IntStream.of(1_000_000))
+                .boxed()
+                .toList());
+  }
+
   private static SemiSparseMutableIntSet denseSet() {
+    return denseSetStartingAt(0);
+  }
+
+  private static SemiSparseMutableIntSet denseSetStartingAt(int firstValue) {
     SemiSparseMutableIntSet set = new SemiSparseMutableIntSet();
-    for (int i = 0; i < 1000; i++) {
+    for (int i = firstValue; i < firstValue + 1000; i++) {
       set.add(i);
     }
     return set;

@@ -16,7 +16,6 @@ import com.ibm.wala.util.collections.CompoundIntIterator;
 import com.ibm.wala.util.collections.EmptyIntIterator;
 import java.io.Serial;
 import java.util.NoSuchElementException;
-import org.jspecify.annotations.NullUnmarked;
 import org.jspecify.annotations.Nullable;
 
 public final class SemiSparseMutableIntSet implements MutableIntSet {
@@ -59,7 +58,7 @@ public final class SemiSparseMutableIntSet implements MutableIntSet {
           if (densePart.contains(bit)) {
             return false;
           }
-          if (inDenseRange(bit)) {
+          if (inDenseRange(densePart, bit)) {
             return false;
           }
         }
@@ -245,7 +244,7 @@ public final class SemiSparseMutableIntSet implements MutableIntSet {
    */
   @Override
   public boolean contains(int i) {
-    if (densePart != null && inDenseRange(i)) {
+    if (densePart != null && inDenseRange(densePart, i)) {
       return densePart.contains(i);
     } else {
       return sparsePart.contains(i);
@@ -322,19 +321,22 @@ public final class SemiSparseMutableIntSet implements MutableIntSet {
    */
   @Override
   public IntIterator intIterator() {
+    OffsetBitVector dense = densePart;
+    if (dense == null || dense.isZero()) {
+      return sparsePart.isEmpty() ? EmptyIntIterator.instance() : sparsePart.intIterator();
+    }
+
     final class DensePartIterator implements IntIterator {
       private int i = -1;
 
-      @NullUnmarked
       @Override
       public boolean hasNext() {
-        return densePart.nextSetBit(i + 1) != -1;
+        return dense.nextSetBit(i + 1) != -1;
       }
 
-      @NullUnmarked
       @Override
       public int next() {
-        int next = densePart.nextSetBit(i + 1);
+        int next = dense.nextSetBit(i + 1);
         if (next == -1) {
           throw new NoSuchElementException();
         }
@@ -343,19 +345,10 @@ public final class SemiSparseMutableIntSet implements MutableIntSet {
       }
     }
 
-    if (sparsePart.isEmpty()) {
-      if (densePart == null || densePart.isZero()) {
-        return EmptyIntIterator.instance();
-      } else {
-        return new DensePartIterator();
-      }
-    } else {
-      if (densePart == null || densePart.isZero()) {
-        return sparsePart.intIterator();
-      } else {
-        return new CompoundIntIterator(sparsePart.intIterator(), new DensePartIterator());
-      }
-    }
+    IntIterator denseIterator = new DensePartIterator();
+    return sparsePart.isEmpty()
+        ? denseIterator
+        : new CompoundIntIterator(sparsePart.intIterator(), denseIterator);
   }
 
   /** Invoke an action on each element of the Set */
@@ -472,8 +465,7 @@ public final class SemiSparseMutableIntSet implements MutableIntSet {
     }
   }
 
-  @NullUnmarked
-  private boolean inDenseRange(int i) {
+  private static boolean inDenseRange(OffsetBitVector densePart, int i) {
     return densePart.getOffset() <= i && densePart.length() > i;
   }
 
@@ -498,7 +490,7 @@ public final class SemiSparseMutableIntSet implements MutableIntSet {
 
           for (IntIterator bits = sparsePart.intIterator(); bits.hasNext(); ) {
             int bit = bits.next();
-            if (inDenseRange(bit)) {
+            if (inDenseRange(densePart, bit)) {
               densePart.set(bit);
             }
           }
@@ -525,7 +517,7 @@ public final class SemiSparseMutableIntSet implements MutableIntSet {
 
           for (IntIterator bits = sparsePart.intIterator(); bits.hasNext(); ) {
             int bit = bits.next();
-            if (inDenseRange(bit)) {
+            if (inDenseRange(densePart, bit)) {
               densePart.set(bit);
             }
           }
@@ -560,7 +552,7 @@ public final class SemiSparseMutableIntSet implements MutableIntSet {
    */
   @Override
   public boolean add(int i) {
-    if (densePart != null && inDenseRange(i)) {
+    if (densePart != null && inDenseRange(densePart, i)) {
       if (!densePart.get(i)) {
         densePart.set(i);
         assert assertDisjoint() : this.toString();

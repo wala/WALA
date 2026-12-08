@@ -14,8 +14,6 @@ import com.ibm.wala.util.collections.HashSetFactory;
 import com.ibm.wala.util.debug.Assertions;
 import java.io.Serial;
 import java.util.Set;
-import org.jspecify.annotations.NullUnmarked;
-import org.jspecify.annotations.Nullable;
 
 /**
  * This class wraps two concrete {@link MutableIntSet}s behind the standard interface, carrying out
@@ -128,9 +126,8 @@ record DebuggingMutableIntSet(MutableIntSet primaryImpl, MutableIntSet secondary
    *
    * @return a new IntSet which is the intersection of this and that
    */
-  @NullUnmarked
   @Override
-  public @Nullable IntSet intersection(IntSet that) {
+  public IntSet intersection(IntSet that) {
     if (that instanceof DebuggingMutableIntSet db) {
       IntSet ppr = primaryImpl.intersection(db.primaryImpl);
       IntSet ssr = secondaryImpl.intersection(db.secondaryImpl);
