@@ -48,6 +48,52 @@ class LongSetUtilTest {
     assertThatNullPointerException().isThrownBy(() -> LongSetUtil.diff(left, right, null));
   }
 
+  @Test
+  void copiesValuesFromGeneralLongSet() {
+    LongSet source = asGeneralLongSet(SparseLongSet.pair(7, 1L << 34));
+
+    LongSetAssert.assertThat(new SparseLongSet(source))
+        .toCollection()
+        .containsExactlyInAnyOrder(7L, 1L << 34);
+  }
+
+  @Test
+  void intersectsSparseSetWithGeneralOperand() {
+    var set = new MutableSparseLongSet(new long[] {7, 13});
+
+    set.intersectWith(asGeneralLongSet(SparseLongSet.singleton(13)));
+
+    LongSetAssert.assertThat(set).toCollection().containsExactly(13L);
+  }
+
+  @Test
+  void intersectionOfEmptySparseSetWithGeneralOperandStaysEmpty() {
+    var set = new MutableSparseLongSet();
+
+    set.intersectWith(asGeneralLongSet(SparseLongSet.singleton(13)));
+
+    assertThat(set.size()).isZero();
+  }
+
+  @Test
+  void emptySparseSetHasNoOverlapWithGeneralOperand() {
+    assertThat(new SparseLongSet().containsAny(asGeneralLongSet(SparseLongSet.singleton(13))))
+        .as("empty set overlaps the general operand containing 13")
+        .isFalse();
+  }
+
+  @Test
+  void detectsOverlapWithGeneralLongSet() {
+    var set = SparseLongSet.pair(7, 13);
+
+    assertThat(set.containsAny(asGeneralLongSet(SparseLongSet.singleton(13))))
+        .as("%s overlaps the general operand containing 13", set)
+        .isTrue();
+    assertThat(set.containsAny(asGeneralLongSet(SparseLongSet.singleton(9))))
+        .as("%s overlaps the general operand containing 9", set)
+        .isFalse();
+  }
+
   private static LongSet asGeneralLongSet(LongSet delegate) {
     return (LongSet)
         Proxy.newProxyInstance(

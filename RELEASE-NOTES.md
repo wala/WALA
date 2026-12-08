@@ -4,6 +4,16 @@
 
 ### Functionality changes
 
+#### Sparse long set backing arrays can be null
+
+**Breaking for nullness-checked subclasses.** `SparseLongSet.elements`
+declares that an empty set can have a null backing array. Check the array
+before accessing it in a subclass.
+
+Copying an empty `SparseLongSet` works when its backing array is null.
+Subset checks give the same result for either empty-set representation.
+`SparseLongSet.add` skips unused slots in a mutable set's backing array.
+
 #### Nullness contracts for bit-vector integer sets
 
 **Breaking for nullness-checked code.** `BitVectorIntSet.isSubset(IntSet)`

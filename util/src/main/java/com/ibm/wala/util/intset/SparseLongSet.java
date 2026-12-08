@@ -11,13 +11,13 @@
 package com.ibm.wala.util.intset;
 
 import static com.google.common.base.Preconditions.checkArgument;
+import static com.ibm.wala.util.nullability.NullabilityUtil.castToNonNull;
 
 import com.ibm.wala.util.debug.Assertions;
 import com.ibm.wala.util.debug.UnimplementedError;
 import java.util.NoSuchElementException;
 import java.util.StringTokenizer;
 import java.util.TreeSet;
-import org.jspecify.annotations.NullUnmarked;
 import org.jspecify.annotations.Nullable;
 
 /** A sparse ordered, duplicate-free, fully-encapsulated set of longs; not necessary mutable */
@@ -35,9 +35,8 @@ public class SparseLongSet implements LongSet {
 
   // TODO: I'm not thrilled with exposing these to subclasses, but
   // it seems expedient for now.
-  /** The backing store of int arrays */
-  @SuppressWarnings("NullAway.Init")
-  protected long[] elements;
+  /** The backing array. A null array implies an empty set. An empty set can retain its array. */
+  protected long @Nullable [] elements;
 
   /** The number of entries in the backing store that are valid. */
   protected int size = 0;
@@ -64,7 +63,6 @@ public class SparseLongSet implements LongSet {
   }
 
   /** Subclasses should use this with extreme care. */
-  @NullUnmarked
   public SparseLongSet() {
     elements = null;
     this.size = 0;
@@ -75,23 +73,25 @@ public class SparseLongSet implements LongSet {
   }
 
   private void cloneState(SparseLongSet S) {
-    elements = S.elements.clone();
+    long[] source = S.elements;
+    elements = source == null ? null : source.clone();
     this.size = S.size;
   }
 
   public SparseLongSet(IntSet S) throws IllegalArgumentException {
     checkArgument(S != null, "S == null");
-    elements = new long[S.size()];
-    size = S.size();
+    long[] newElements = new long[S.size()];
     S.foreach(
         new IntSetAction() {
           private int index = 0;
 
           @Override
           public void act(int i) {
-            elements[index++] = i;
+            newElements[index++] = i;
           }
         });
+    elements = newElements;
+    size = newElements.length;
   }
 
   public SparseLongSet(LongSet S) throws IllegalArgumentException {
@@ -99,17 +99,18 @@ public class SparseLongSet implements LongSet {
     if (S instanceof SparseLongSet sparseLongSet) {
       cloneState(sparseLongSet);
     } else {
-      elements = new long[S.size()];
-      size = S.size();
+      long[] newElements = new long[S.size()];
       S.foreach(
           new LongSetAction() {
             private int index = 0;
 
             @Override
             public void act(long i) {
-              elements[index++] = i;
+              newElements[index++] = i;
             }
           });
+      elements = newElements;
+      size = newElements.length;
     }
   }
 
@@ -146,20 +147,24 @@ public class SparseLongSet implements LongSet {
     if (idx < 0 || idx >= size) {
       throw new NoSuchElementException();
     }
-    return elements[idx];
+    return castToNonNull(elements)[idx];
   }
 
   private boolean sameValueInternal(SparseLongSet that) {
     if (size != that.size) {
       return false;
-    } else {
-      for (int i = 0; i < size; i++) {
-        if (elements[i] != that.elements[i]) {
-          return false;
-        }
-      }
+    }
+    if (size == 0) {
       return true;
     }
+    long[] left = castToNonNull(elements);
+    long[] right = castToNonNull(that.elements);
+    for (int i = 0; i < size; i++) {
+      if (left[i] != right[i]) {
+        return false;
+      }
+    }
+    return true;
   }
 
   @Override
@@ -178,17 +183,17 @@ public class SparseLongSet implements LongSet {
    */
   private boolean isSubsetInternal(SparseLongSet that) {
 
-    if (elements == null) return true;
-    if (that.elements == null) return false;
+    if (isEmpty()) return true;
+    if (that.isEmpty()) return false;
     if (this.equals(that)) return true;
     if (this.sameValue(that)) {
       return true;
     }
 
-    long[] ar = this.elements;
+    long[] ar = castToNonNull(elements);
     int ai = 0;
     int al = size;
-    long[] br = that.elements;
+    long[] br = castToNonNull(that.elements);
     int bi = 0;
     int bl = that.size;
 
@@ -232,10 +237,10 @@ public class SparseLongSet implements LongSet {
       return new SparseLongSet(0);
     }
 
-    long[] ar = A.elements;
+    long[] ar = castToNonNull(A.elements);
     int ai = 0;
     int al = A.size;
-    long[] br = B.elements;
+    long[] br = castToNonNull(B.elements);
     int bi = 0;
     int bl = B.size;
     long[] cr = new long[al];
@@ -344,7 +349,7 @@ public class SparseLongSet implements LongSet {
   }
 
   /**
-   * @see com.ibm.wala.util.intset.IntSet#intIterator()
+   * @see LongSet#longIterator()
    */
   @Override
   public LongIterator longIterator() {
@@ -369,13 +374,18 @@ public class SparseLongSet implements LongSet {
   @Override
   public void foreach(LongSetAction action) {
     checkArgument(action != null, "null action");
-    for (int i = 0; i < size; i++) action.act(elements[i]);
+    if (elements != null) {
+      for (int i = 0; i < size; i++) action.act(elements[i]);
+    }
   }
 
   @Override
   public void foreachExcluding(LongSet X, LongSetAction action) {
     checkArgument(X != null, "null X");
     checkArgument(action != null, "null action");
+    if (elements == null) {
+      return;
+    }
     for (int i = 0; i < size; i++) {
       if (!X.contains(elements[i])) {
         action.act(elements[i]);
@@ -395,28 +405,30 @@ public class SparseLongSet implements LongSet {
   }
 
   /**
-   * @return a new sparse int set which adds j to s
+   * @param s the source set, or {@code null} to start with an empty set
+   * @return a new set containing the input elements and {@code j}
    */
-  public static SparseLongSet add(SparseLongSet s, int j) {
+  public static SparseLongSet add(@Nullable SparseLongSet s, int j) {
     if (s == null || s.elements == null) {
       return SparseLongSet.singleton(j);
     }
-    SparseLongSet result = new SparseLongSet(s.size + 1);
+    long[] resultElements = new long[s.size + 1];
+    SparseLongSet result = new SparseLongSet(resultElements);
     int k = 0;
     int m = 0;
-    while (k < s.elements.length && s.elements[k] < j) {
-      result.elements[k++] = s.elements[m++];
+    while (k < s.size && s.elements[k] < j) {
+      resultElements[k++] = s.elements[m++];
     }
     if (k == s.size) {
-      result.elements[k] = j;
+      resultElements[k] = j;
     } else {
       if (s.elements[k] == j) {
         result.size--;
       } else {
-        result.elements[k++] = j;
+        resultElements[k++] = j;
       }
       while (k < result.size) {
-        result.elements[k++] = s.elements[m++];
+        resultElements[k++] = s.elements[m++];
       }
     }
     return result;
@@ -437,18 +449,21 @@ public class SparseLongSet implements LongSet {
     checkArgument(set != null, "set == null");
     if (set instanceof SparseLongSet sparseLongSet) {
       return containsAny(sparseLongSet);
-    } else {
+    } else if (elements != null) {
       for (int i = 0; i < size; i++) {
         if (set.contains(elements[i])) {
           return true;
         }
       }
-      return false;
     }
+    return false;
   }
 
   public boolean containsAny(SparseLongSet set) throws IllegalArgumentException {
     checkArgument(set != null, "set == null");
+    if (elements == null || set.elements == null) {
+      return false;
+    }
     int i = 0;
     for (int j = 0; j < set.size; j++) {
       long x = set.elements[j];
