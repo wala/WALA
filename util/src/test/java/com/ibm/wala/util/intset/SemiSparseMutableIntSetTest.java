@@ -55,6 +55,7 @@ class SemiSparseMutableIntSetTest {
     var set = new SemiSparseMutableIntSet();
     set.add(7);
 
+    // IntSetAssert.containsExactly uses foreach. Check contains(int) for sparse-only lookup.
     IntSetAssert.assertThat(set).contains(7).doesNotContain(8);
   }
 
@@ -64,6 +65,7 @@ class SemiSparseMutableIntSetTest {
     set.remove(500);
     set.add(1_000_000);
 
+    // Exercise contains(int) for a dense member, a sparse member, and a hole in the dense range.
     IntSetAssert.assertThat(set).contains(499).contains(1_000_000).doesNotContain(500);
   }
 
