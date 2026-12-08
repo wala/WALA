@@ -89,6 +89,8 @@ class SemiSparseMutableIntSetTest {
     var other = denseSet();
     other.remove(500);
 
+    // addAll reports that the union grew the set. The unordered list comparison keeps
+    // duplicate iterator values visible when a sparse value moves into the dense range.
     assertThat(set.addAll(other)).as("union adds dense values").isTrue();
     assertThat(toList(set.intIterator()))
         .containsExactlyInAnyOrderElementsOf(
@@ -103,6 +105,8 @@ class SemiSparseMutableIntSetTest {
     other.add(500);
     other.add(1_000_000);
 
+    // The union grows the set and fills the hole at 500 with the operand's sparse value.
+    // Compare all iterator values to catch loss or duplication when the ranges merge.
     assertThat(set.addAll(other)).as("union adds dense and sparse values").isTrue();
     assertThat(toList(set.intIterator()))
         .containsExactlyInAnyOrderElementsOf(
