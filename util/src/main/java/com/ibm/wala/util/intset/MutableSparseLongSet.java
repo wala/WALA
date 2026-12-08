@@ -11,10 +11,10 @@
 package com.ibm.wala.util.intset;
 
 import static com.google.common.base.Preconditions.checkArgument;
+import static com.ibm.wala.util.nullability.NullabilityUtil.castToNonNull;
 
 import com.ibm.wala.util.debug.Assertions;
 import com.ibm.wala.util.debug.UnimplementedError;
-import org.jspecify.annotations.NullUnmarked;
 
 /**
  * A sparse ordered, mutable duplicate-free, fully-encapsulated set of longs. Instances are not
@@ -62,7 +62,6 @@ public final class MutableSparseLongSet extends SparseLongSet implements Mutable
 
   public MutableSparseLongSet() {}
 
-  @NullUnmarked
   @Override
   public void remove(long value) {
     if (elements != null) {
@@ -143,7 +142,6 @@ public final class MutableSparseLongSet extends SparseLongSet implements Mutable
   /**
    * @throws UnimplementedError if not ( that instanceof com.ibm.wala.util.intset.SparseLongSet )
    */
-  @NullUnmarked
   @Override
   public void copySet(LongSet that) throws UnimplementedError {
     if (that instanceof SparseLongSet set) {
@@ -164,7 +162,7 @@ public final class MutableSparseLongSet extends SparseLongSet implements Mutable
     checkArgument(set != null, "null set");
     if (set instanceof SparseLongSet sparseLongSet) {
       intersectWith(sparseLongSet);
-    } else {
+    } else if (elements != null) {
       int j = 0;
       for (int i = 0; i < size; i++) if (set.contains(elements[i])) elements[j++] = elements[i];
 
@@ -172,7 +170,6 @@ public final class MutableSparseLongSet extends SparseLongSet implements Mutable
     }
   }
 
-  @NullUnmarked
   public void intersectWith(SparseLongSet that) {
     checkArgument(that != null, "null set");
     if (this.isEmpty()) {
@@ -185,21 +182,24 @@ public final class MutableSparseLongSet extends SparseLongSet implements Mutable
       return;
     }
 
+    long[] ar = castToNonNull(elements);
+    long[] br = castToNonNull(that.elements);
     // some simple optimizations
     if (size == 1) {
-      if (!that.contains(elements[0])) {
+      if (!that.contains(ar[0])) {
         elements = null;
         size = 0;
       }
       return;
     }
     if (that.size == 1) {
-      if (contains(that.elements[0])) {
+      if (contains(br[0])) {
         if (size > INITIAL_NONEMPTY_SIZE) {
-          elements = new long[INITIAL_NONEMPTY_SIZE];
+          ar = new long[INITIAL_NONEMPTY_SIZE];
         }
+        ar[0] = br[0];
+        elements = ar;
         size = 1;
-        elements[0] = that.elements[0];
       } else {
         elements = null;
         size = 0;
@@ -207,10 +207,8 @@ public final class MutableSparseLongSet extends SparseLongSet implements Mutable
       return;
     }
 
-    long[] ar = this.elements;
     int ai = 0;
     int al = size;
-    long[] br = that.elements;
     int bi = 0;
     int bl = that.size;
     long[] cr = null; // allocate on demand
@@ -270,19 +268,19 @@ public final class MutableSparseLongSet extends SparseLongSet implements Mutable
       return false;
     }
 
+    long[] br = castToNonNull(that.elements);
     // common-case optimization
     if (that.size == 1) {
-      return add(that.elements[0]);
+      return add(br[0]);
     }
 
-    long[] br = that.elements;
     int bl = that.size();
 
     return addAll(br, bl);
   }
 
   private boolean addAll(long[] that, int thatSize) {
-    long[] ar = this.elements;
+    long[] ar = castToNonNull(elements);
     int ai = 0;
     final int al = size();
     int bi = 0;
