@@ -4,6 +4,15 @@
 
 ### Functionality changes
 
+#### Nullness contracts for bit-vector integer sets
+
+**Breaking for nullness-checked code.** `BitVectorIntSet.isSubset(IntSet)`
+requires a non-null operand, matching `IntSet.isSubset(IntSet)`. Check
+nullable operands before calling it.
+
+`BimodalMutableIntSet.intersection(IntSet)` declares a non-null result.
+See [#2251](https://github.com/wala/WALA/pull/2251).
+
 #### Sparse integer set backing arrays can be null
 
 **Breaking for nullness-checked subclasses.** `SparseIntSet.elements`
