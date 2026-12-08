@@ -217,7 +217,7 @@ public class ExtensionGraph<T> implements NumberedGraph<T> {
    * @throws IllegalArgumentException if {@code node} is null
    */
   @Override
-  public int getNumber(@Nullable T node) {
+  public int getNumber(T node) {
     checkArgument(node != null, "n cannot be null");
     if (original.containsNode(node)) {
       return original.getNumber(node);

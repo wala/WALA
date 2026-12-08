@@ -43,7 +43,7 @@ public class DelegatingNumberedNodeManager<T extends INodeWithNumber>
   private int numberOfNodes = 0;
 
   @Override
-  public int getNumber(@Nullable T N) {
+  public int getNumber(T N) {
     checkArgument(N != null, "N is null");
     return N.getGraphNodeId();
   }
