@@ -1,6 +1,9 @@
 package com.ibm.wala.util.intset;
 
+import static com.ibm.wala.util.intset.IntSetConditions.disjointFrom;
+import static com.ibm.wala.util.intset.IntSetConditions.overlaps;
 import static com.ibm.wala.util.intset.PrimitiveIteratorAssertions.assertExhausted;
+import static com.ibm.wala.util.intset.SparseIntSetAssert.assertThat;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
@@ -17,7 +20,7 @@ class SparseIntSetTest {
 
     set.copySet(set);
 
-    assertThat(set.toIntArray()).containsExactly(7, 13);
+    assertThat(set).containsExactly(7, 13);
   }
 
   @Test
@@ -27,24 +30,22 @@ class SparseIntSetTest {
     var sparse = new SparseIntSet(source);
     var mutable = MutableSparseIntSet.make(source);
 
-    assertSoftly(softly -> {
-      softly.assertThat(sparse.toIntArray()).as("sparse copy").containsExactly(7, 13);
-      softly.assertThat(mutable.toIntArray()).as("mutable sparse copy").containsExactly(7, 13);
-    });
+    assertThat(sparse).as("sparse copy").containsExactly(7, 13);
+    assertThat(mutable).as("mutable sparse copy").containsExactly(7, 13);
   }
 
   @Test
   void addingBetweenValuesPreservesSortedOrder() {
     var set = SparseIntSet.pair(7, 13);
 
-    assertThat(SparseIntSet.add(set, 9).toIntArray()).containsExactly(7, 9, 13);
+    assertThat(SparseIntSet.add(set, 9)).containsExactly(7, 9, 13);
   }
 
   @Test
   void addingAnExistingValuePreservesSetContents() {
     var set = SparseIntSet.pair(7, 13);
 
-    assertThat(SparseIntSet.add(set, 7).toIntArray()).containsExactly(7, 13);
+    assertThat(SparseIntSet.add(set, 7)).containsExactly(7, 13);
   }
 
   @Test
@@ -52,7 +53,7 @@ class SparseIntSetTest {
     var set = MutableSparseIntSet.makeEmpty();
     set.add(7);
 
-    assertThat(SparseIntSet.add(set, 13).toIntArray()).containsExactly(7, 13);
+    assertThat(SparseIntSet.add(set, 13)).containsExactly(7, 13);
   }
 
   @Test
@@ -60,7 +61,7 @@ class SparseIntSetTest {
     var set = MutableSparseIntSet.make(SparseIntSet.pair(7, 13));
     set.clear();
 
-    assertThat(SparseIntSet.add(set, 17).toIntArray()).containsExactly(17);
+    assertThat(SparseIntSet.add(set, 17)).containsExactly(17);
   }
 
   @Test
@@ -103,7 +104,7 @@ class SparseIntSetTest {
     var empty = new SparseIntSet();
     var bitVector = new BitVectorIntSet(SparseIntSet.singleton(7));
 
-    assertThat(empty.containsAny(bitVector)).as("overlap with %s", bitVector).isFalse();
+    assertThat(empty).as("overlap with %s", bitVector).is(disjointFrom(bitVector));
   }
 
   @Test
@@ -111,7 +112,7 @@ class SparseIntSetTest {
     var set = SparseIntSet.pair(7, 13);
     var bitVector = new BitVectorIntSet(SparseIntSet.singleton(13));
 
-    assertThat(set.containsAny(bitVector)).as("overlap of %s and %s", set, bitVector).isTrue();
+    assertThat(set).as("overlap of %s and %s", set, bitVector).is(overlaps(bitVector));
   }
 
   @Test
@@ -119,10 +120,8 @@ class SparseIntSetTest {
     var empty = new SparseIntSet();
     var populated = SparseIntSet.singleton(7);
 
-    assertSoftly(softly -> {
-      softly.assertThat(empty.containsAny(populated)).as("empty receiver").isFalse();
-      softly.assertThat(populated.containsAny(empty)).as("empty operand").isFalse();
-    });
+    assertThat(empty).as("empty receiver").is(disjointFrom(populated));
+    assertThat(populated).as("empty operand").is(disjointFrom(empty));
   }
 
   @Test
@@ -130,7 +129,7 @@ class SparseIntSetTest {
     var left = SparseIntSet.pair(7, 13);
     var right = SparseIntSet.pair(9, 13);
 
-    assertThat(left.containsAny(right)).as("overlap of %s and %s", left, right).isTrue();
+    assertThat(left).as("overlap of %s and %s", left, right).is(overlaps(right));
   }
 
   @Test
@@ -139,7 +138,7 @@ class SparseIntSetTest {
 
     set.intersectWith(SparseIntSet.pair(7, 13));
 
-    assertThat(set.toIntArray()).containsExactly(7);
+    assertThat(set).containsExactly(7);
   }
 
   @Test
@@ -148,7 +147,7 @@ class SparseIntSetTest {
 
     set.intersectWith(SparseIntSet.pair(9, 13));
 
-    assertThat(set.toIntArray()).isEmpty();
+    assertThat(set).isEmpty();
   }
 
   @Test
@@ -157,7 +156,7 @@ class SparseIntSetTest {
 
     set.intersectWith(SparseIntSet.singleton(13));
 
-    assertThat(set.toIntArray()).containsExactly(13);
+    assertThat(set).containsExactly(13);
   }
 
   @Test
@@ -166,7 +165,7 @@ class SparseIntSetTest {
 
     set.intersectWith(SparseIntSet.singleton(9));
 
-    assertThat(set.toIntArray()).isEmpty();
+    assertThat(set).isEmpty();
   }
 
   @Test
@@ -175,7 +174,7 @@ class SparseIntSetTest {
 
     set.removeAll(new BitVectorIntSet(SparseIntSet.singleton(7)));
 
-    assertThat(set.toIntArray()).isEmpty();
+    assertThat(set).isEmpty();
   }
 
   @Test
@@ -186,7 +185,7 @@ class SparseIntSetTest {
 
     set.removeAll(filter);
 
-    assertThat(set.toIntArray()).isEmpty();
+    assertThat(set).isEmpty();
   }
 
   @Test

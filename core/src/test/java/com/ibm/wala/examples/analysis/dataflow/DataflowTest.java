@@ -127,7 +127,7 @@ public class DataflowTest extends WalaTestCase {
     for (IExplodedBasicBlock ebb : ecfg) {
       if (ebb.getNumber() == 4) {
         IntSet out = solver.getOut(ebb).getValue();
-        assertThat(out).toCollection().containsExactly(1);
+        assertThat(out).containsExactly(1);
       }
     }
   }
@@ -146,7 +146,7 @@ public class DataflowTest extends WalaTestCase {
     for (IExplodedBasicBlock ebb : ecfg) {
       if (ebb.getNumber() == 10) {
         IntSet out = solver.getOut(ebb).getValue();
-        assertThat(out).toCollection().containsExactly(0, 2);
+        assertThat(out).containsExactly(0, 2);
       }
     }
   }

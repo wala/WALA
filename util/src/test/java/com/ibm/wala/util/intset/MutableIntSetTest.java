@@ -15,7 +15,6 @@ import static com.ibm.wala.util.intset.IntSetConditions.sameValueAs;
 import static com.ibm.wala.util.intset.IntSetConditions.subsetOf;
 import static com.ibm.wala.util.intset.IntSetUtil.diff;
 
-import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class MutableIntSetTest {
@@ -90,7 +89,7 @@ class MutableIntSetTest {
 
     IntSet f = IntSetUtil.diff(b, factory.parse("{7,8,9}"), factory);
     System.err.println(f);
-    assertThat(f).toCollection().doesNotContain(7, 8, 9);
+    assertThat(f).doesNotContainAny(7, 8, 9);
     assertThat(f).isNot(sameValueAs(b)).is(subsetOf(b));
 
     IntSet tmp =
@@ -101,8 +100,7 @@ class MutableIntSetTest {
     assertThat(f)
         .isNot(sameValueAs(b))
         .is(subsetOf(b))
-        .toCollection()
-        .doesNotContainAnyElementsOf(List.of(51, 53, 55, 57, 59))
+        .doesNotContainAny(51, 53, 55, 57, 59)
         .contains(100);
 
     tmp =
@@ -110,11 +108,7 @@ class MutableIntSetTest {
             "{2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,51,53,55,57,59,61,63,100}");
     f = IntSetUtil.diff(b, tmp, factory);
     System.err.println(f);
-    assertThat(f)
-        .isNot(sameValueAs(b))
-        .is(subsetOf(b))
-        .toCollection()
-        .doesNotContain(51, 53, 55, 57, 59, 100);
+    assertThat(f).isNot(sameValueAs(b)).is(subsetOf(b)).doesNotContainAny(51, 53, 55, 57, 59, 100);
 
     b = factory.makeCopy(a);
     assertThat(a).is(sameValueAs(b));

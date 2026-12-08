@@ -1,6 +1,7 @@
 package com.ibm.wala.util.intset;
 
 import static com.ibm.wala.util.intset.IntSetAssert.assertThat;
+import static com.ibm.wala.util.intset.IntSetConditions.size;
 import static com.ibm.wala.util.intset.IntSetConditions.subsetOf;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -42,7 +43,7 @@ class MutableSharedBitVectorIntSetTest {
     var other = new MutableSharedBitVectorIntSet(SparseIntSet.pair(13, 17));
 
     assertThat(set.addAll(other)).as("union adds 17").isTrue();
-    assertThat(set).hasSize(3).containsExactly(7, 13, 17);
+    assertThat(set).has(size(3)).containsExactly(7, 13, 17);
   }
 
   private static MutableSharedBitVectorIntSet sharedRange(int start, int end) {
