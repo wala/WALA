@@ -68,10 +68,17 @@ if [ ! -f "apm.yml" ]; then
   exit 1
 fi
 
+# This repository does not use APM's organization policy feature, so policy
+# enforcement is always disabled: `apm audit --ci` still verifies the lock file
+# and the deployed-file hashes.  Skipping policy unconditionally also avoids
+# APM's failure when a checkout has several Git remotes and no `origin`, since
+# it cannot then decide which remote's policy would apply.
+#
 # Runs APM with the options collected above.
 apm_run() {
   local subcommand="$1"
   shift
+  set -- "$@" --no-policy
   if [ "$verbose" = true ]; then
     set -- "$@" --verbose
   fi
