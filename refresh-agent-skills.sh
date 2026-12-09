@@ -5,7 +5,7 @@
 #
 # Usage:
 #
-#   ./refresh-agent-skills.sh [--if-missing]
+#   ./refresh-agent-skills.sh [--if-missing] [--verbose]
 #
 # APM reads apm.yml and apm.lock.yaml, fetches what the lock file pins, and
 # deploys each skill into .agents/skills/.  The lock file is the single
@@ -21,6 +21,8 @@
 # With --if-missing, the install is skipped when the skills already on disk
 # are the ones that the lock file pins.  The Git hook uses that, so that
 # checking out a branch does not fetch the skills all over again.
+#
+# With --verbose, APM's detailed diagnostics are enabled as well.
 
 # The canonical directory that APM deploys the skills into.
 readonly SKILLS_DIR=".agents/skills"
@@ -29,23 +31,28 @@ readonly SKILLS_DIR=".agents/skills"
 # here to give it the skills as well.
 readonly AGENT_SKILL_DIRS=(.claude/skills)
 
-case "${1:-}" in
-  "" | --if-missing) ;;
-  -h | --help)
-    echo "usage: $0 [--if-missing]"
-    exit 0
-    ;;
-  *)
-    echo "error: unknown option: $1" >&2
-    echo "usage: $0 [--if-missing]" >&2
-    exit 2
-    ;;
-esac
-if [ "$#" -gt 1 ]; then
-  echo "error: too many arguments" >&2
-  echo "usage: $0 [--if-missing]" >&2
-  exit 2
-fi
+usage() {
+  echo "usage: $0 [--if-missing] [--verbose]"
+}
+
+if_missing=false
+verbose=false
+
+for arg in "$@"; do
+  case "$arg" in
+    --if-missing) if_missing=true ;;
+    -v | --verbose) verbose=true ;;
+    -h | --help)
+      usage
+      exit 0
+      ;;
+    *)
+      echo "error: unknown option: $arg" >&2
+      usage >&2
+      exit 2
+      ;;
+  esac
+done
 
 if ! command -v apm > /dev/null 2>&1; then
   echo "error: this script requires the apm command line tool" >&2
@@ -61,19 +68,36 @@ if [ ! -f "apm.yml" ]; then
   exit 1
 fi
 
+# Runs APM with the options collected above.
+apm_run() {
+  local subcommand="$1"
+  shift
+  if [ "$verbose" = true ]; then
+    set -- "$@" --verbose
+  fi
+  apm "$subcommand" "$@"
+}
+
 # Tells whether the skills on disk are the ones that the lock file pins.
 # `apm audit --ci` compares what is on disk against the file hashes that
 # the lock file records, so a clean audit means that the skills on disk are
 # the ones that the lock file pins.
 skills_match_the_lock_file() {
-  apm audit --ci > /dev/null 2>&1
+  local output
+  if output="$(apm_run audit --ci 2>&1)"; then
+    return 0
+  fi
+  if [ "$verbose" = true ]; then
+    printf '%s\n' "$output" >&2
+  fi
+  return 1
 }
 
-if [ "${1:-}" = "--if-missing" ] && skills_match_the_lock_file; then
+if [ "$if_missing" = true ] && skills_match_the_lock_file; then
   echo "The agent skills are already installed; nothing to fetch."
 else
   echo "Installing the agent skills into ${SKILLS_DIR}/"
-  apm install
+  apm_run install
   if ! skills_match_the_lock_file; then
     echo "error: the installed agent skills do not match apm.lock.yaml" >&2
     exit 1
