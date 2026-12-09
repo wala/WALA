@@ -129,7 +129,7 @@ public abstract class CFGTest extends WalaTestCase {
     System.out.println(ir);
     SSACFG controlFlowGraph = ir.getControlFlowGraph();
     IntSet succs = controlFlowGraph.getSuccNodeNumbers(controlFlowGraph.getBlockForInstruction(13));
-    assertThat(succs).toCollection().containsExactly(6, 7);
+    assertThat(succs).containsExactly(6, 7);
   }
 
   @Test

@@ -12,7 +12,6 @@ package com.ibm.wala.core.tests.callGraph;
 
 import static com.ibm.wala.ipa.callgraph.CallGraphAssert.assertThat;
 import static com.ibm.wala.util.intset.IntSetAssert.assertThat;
-import static com.ibm.wala.util.intset.IntSetConditions.contains;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.ibm.wala.classLoader.CallSiteReference;
@@ -146,7 +145,7 @@ public class CHACallGraphTest {
           .foreach(succNum -> {
             CGNode succNode = CG.getNode(succNum);
             IntSet predNodeNumbers = CG.getPredNodeNumbers(succNode);
-            assertThat(predNodeNumbers).is(contains(nodeNum));
+            assertThat(predNodeNumbers).contains(nodeNum);
           });
     }
     return CG;
