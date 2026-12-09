@@ -56,6 +56,21 @@ class ExtensionGraphTest {
   }
 
   @Test
+  void removeEdgeUpdatesBothEndpoints() {
+    original.addNode("other");
+    original.addNode("source");
+    graph.addNode("target");
+    graph.addEdge("source", "target");
+    graph.addEdge("source", "other");
+    graph.addEdge("other", "target");
+
+    graph.removeEdge("source", "target");
+
+    assertThat(graph).successorsOf("source").containsExactly("other");
+    assertThat(graph).predecessorsOf("target").containsExactly("other");
+  }
+
+  @Test
   void nullDestinationIsNotAnExtensionEdge() {
     original.addNode("other");
     original.addNode("target");
