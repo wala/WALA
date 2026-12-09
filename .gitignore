@@ -4,7 +4,6 @@
 .classpath
 .DS_Store
 .project
-/.agents/skills/
 /apm_modules/
 /.claude/settings.local.json
 /.claude/skills/
