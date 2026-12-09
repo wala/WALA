@@ -7,7 +7,6 @@ import static org.assertj.core.api.Assertions.allOf;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.not;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import com.ibm.wala.util.graph.impl.ExtensionGraph;
 import com.ibm.wala.util.graph.impl.SlowSparseNumberedGraph;
@@ -67,18 +66,8 @@ class ExtensionGraphTest {
 
     graph.removeEdge("source", "target");
 
-    assertSoftly(softly -> {
-      softly
-          .assertThat(graph.getSuccNodes("source"))
-          .toIterable()
-          .as("successors of source")
-          .containsExactly("other");
-      softly
-          .assertThat(graph.getPredNodes("target"))
-          .toIterable()
-          .as("predecessors of target")
-          .containsExactly("other");
-    });
+    assertThat(graph).successorsOf("source").containsExactly("other");
+    assertThat(graph).predecessorsOf("target").containsExactly("other");
   }
 
   @Test
