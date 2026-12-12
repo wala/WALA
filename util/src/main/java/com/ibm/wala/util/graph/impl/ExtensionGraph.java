@@ -29,7 +29,6 @@ import com.ibm.wala.util.intset.MutableIntSet;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.stream.Stream;
-import org.jspecify.annotations.Nullable;
 
 /**
  * Combines an existing {@link NumberedGraph} with additional nodes and edges.
