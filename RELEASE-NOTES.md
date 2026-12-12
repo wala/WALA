@@ -143,6 +143,17 @@ nullable nodes before calling these methods.
 If the wrapped graph reports no edge to a null destination,
 `ExtensionGraph.hasEdge` also reports no edge.
 
+#### `NumberedNodeManager.getNumber` requires a non-null node
+
+**Breaking for nullness-checked code.** `NumberedNodeManager.getNumber(T)`
+requires a non-null node. The requirement also applies through `NumberedGraph`,
+`AbstractNumberedGraph`, `DelegatingNumberedNodeManager`, and `ExtensionGraph`.
+Check nullable nodes before looking up their numbers. Calls through
+`SlowNumberedNodeManager` accept null and return `-1`.
+
+`SparseNumberedEdgeManager.hasEdge(T, T)` returns `false` if either endpoint
+is null, including when its node manager rejects null.
+
 #### `EdgeManager.hasEdge` requires non-null endpoints
 
 **Breaking for nullness-checked code:**

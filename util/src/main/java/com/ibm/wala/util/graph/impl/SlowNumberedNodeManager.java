@@ -29,6 +29,7 @@ public class SlowNumberedNodeManager<T> implements NumberedNodeManager<T>, Seria
   /** A bijection between integer &lt;-&gt; node */
   private final MutableMapping<T> map = MutableMapping.make();
 
+  /** Returns the node's number, or {@code -1} if the node is null or absent. */
   @Override
   public int getNumber(@Nullable T obj) {
     return map.getMappedIndex(obj);

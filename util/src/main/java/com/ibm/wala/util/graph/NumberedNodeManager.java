@@ -12,12 +12,11 @@ package com.ibm.wala.util.graph;
 
 import com.ibm.wala.util.intset.IntSet;
 import java.util.Iterator;
-import org.jspecify.annotations.Nullable;
 
 /** An object which tracks nodes with numbers. */
 public interface NumberedNodeManager<T> extends NodeManager<T> {
 
-  int getNumber(@Nullable T N);
+  int getNumber(T N);
 
   T getNode(int number);
 
