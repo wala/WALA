@@ -1,5 +1,6 @@
 package com.ibm.wala.util.intset;
 
+import static com.ibm.wala.util.intset.IntSetAssert.assertThat;
 import static com.ibm.wala.util.intset.PrimitiveIteratorAssertions.assertExhausted;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -56,7 +57,7 @@ class SemiSparseMutableIntSetTest {
     set.add(7);
 
     // IntSetAssert.containsExactly uses foreach. Check contains(int) for sparse-only lookup.
-    IntSetAssert.assertThat(set).contains(7).doesNotContain(8);
+    assertThat(set).contains(7).doesNotContain(8);
   }
 
   @Test
@@ -66,7 +67,7 @@ class SemiSparseMutableIntSetTest {
     set.add(1_000_000);
 
     // Exercise contains(int) for a dense member, a sparse member, and a hole in the dense range.
-    IntSetAssert.assertThat(set).contains(499).contains(1_000_000).doesNotContain(500);
+    assertThat(set).contains(499).contains(1_000_000).doesNotContain(500);
   }
 
   @Test

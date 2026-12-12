@@ -13,6 +13,7 @@ package com.ibm.wala.util.graph.impl;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.ibm.wala.util.intset.IntSetUtil.make;
+import static java.util.Objects.requireNonNull;
 
 import com.ibm.wala.util.collections.CompoundIterator;
 import com.ibm.wala.util.collections.EmptyIterator;
@@ -28,9 +29,19 @@ import com.ibm.wala.util.intset.MutableIntSet;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.stream.Stream;
-import org.jspecify.annotations.NullUnmarked;
 import org.jspecify.annotations.Nullable;
 
+/**
+ * Combines an existing {@link NumberedGraph} with additional nodes and edges.
+ *
+ * <p>The extension stores its additions separately. An added edge can connect original nodes, added
+ * nodes, or one of each.
+ *
+ * <p>The extension preserves the original node numbers and assigns numbers above the original
+ * graph's maximum to added nodes. Treat the original graph as read-only while using the extension.
+ *
+ * @param <T> the node type of both graphs
+ */
 public class ExtensionGraph<T> implements NumberedGraph<T> {
   private final NumberedGraph<T> original;
   private final NumberedNodeManager<T> additionalNodes = new SlowNumberedNodeManager<>();
@@ -39,7 +50,7 @@ public class ExtensionGraph<T> implements NumberedGraph<T> {
         private final Map<T, MutableIntSet> inEdges = HashMapFactory.make();
         private final Map<T, MutableIntSet> outEdges = HashMapFactory.make();
 
-        private Iterator<T> nodes(final @Nullable T node, final Map<T, ? extends IntSet> extra) {
+        private Iterator<T> nodes(final T node, final Map<T, ? extends IntSet> extra) {
           IntSet intSet = extra.get(node);
           if (intSet != null) {
             return new Iterator<>() {
@@ -101,14 +112,15 @@ public class ExtensionGraph<T> implements NumberedGraph<T> {
           outEdges.computeIfAbsent(src, absent -> make()).add(getNumber(dst));
         }
 
-        @NullUnmarked
         @Override
         public void removeEdge(T src, T dst) throws UnsupportedOperationException {
           assert hasEdge(src, dst);
           assert !original.hasEdge(src, dst);
           assert containsNode(src) && containsNode(dst);
-          inEdges.get(dst).remove(getNumber(src));
-          outEdges.get(src).remove(getNumber(dst));
+          MutableIntSet predecessors = requireNonNull(inEdges.get(dst));
+          MutableIntSet successors = requireNonNull(outEdges.get(src));
+          predecessors.remove(getNumber(src));
+          successors.remove(getNumber(dst));
         }
 
         @Override
