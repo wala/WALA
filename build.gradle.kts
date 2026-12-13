@@ -11,6 +11,7 @@ import com.appmattus.markdown.rules.config.UnorderedListStyle
 import com.appmattus.markdown.spotless.MarkdownLintStep
 import com.autonomousapps.tasks.BuildHealthTask
 import com.github.benmanes.gradle.versions.updates.DependencyUpdatesTask
+import com.ibm.wala.gradle.skipYamlFrontMatter
 import org.gradle.api.JavaVersion.VERSION_21
 import org.gradle.language.base.plugins.LifecycleBasePlugin.CHECK_TASK_NAME
 
@@ -65,18 +66,23 @@ shellcheck {
 
 spotless {
   format("markdown") {
-    target("*.md")
+    target("*.md", ".agents/skills/**/*.md")
+    targetExclude(
+        ".agents/skills/gradle-best-practices/**",
+        ".agents/skills/gradle-wrapper-upgrade/**",
+    )
     addStep(
         MarkdownLintStep.create(layout.projectDirectory.asFile) {
-          +ConsistentUlStyleRule(UnorderedListStyle.Consistent)
-          +LineLengthRule(codeBlocks = false, headings = false) {
-            // `RELEASE-NOTES.md` contains one very wide table. `LineLengthRule(tables = false)`
-            // should ignore that table, but it doesn't. So we just exclude the file entirely.
-            excludes = listOf(".*/RELEASE-NOTES\\.md")
-          }
-          +LowerCaseFilenameRule { active = false }
-          +NoDuplicateHeaderRule(true)
-        },
+              +ConsistentUlStyleRule(UnorderedListStyle.Consistent)
+              +LineLengthRule(codeBlocks = false, headings = false) {
+                // `RELEASE-NOTES.md` contains one very wide table. `LineLengthRule(tables = false)`
+                // should ignore that table, but it doesn't. So we just exclude the file entirely.
+                excludes = listOf(".*/RELEASE-NOTES\\.md")
+              }
+              +LowerCaseFilenameRule { active = false }
+              +NoDuplicateHeaderRule(true)
+            }
+            .skipYamlFrontMatter(),
     )
   }
 }
