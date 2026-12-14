@@ -4,6 +4,16 @@
 
 ### Functionality changes
 
+#### Graph traversals and singleton iterators require non-null inputs
+
+**Breaking for nullness-checked code.** The root iterator passed to
+`DFS.iterateFinishTime` or to a `BFSIterator`, `NumberedDFSDiscoverTimeIterator`,
+`SCCIterator`, or `SlowDFSFinishTimeIterator` constructor must be non-null.
+The `NonNullSingletonIterator` constructor requires a non-null element.
+Check nullable inputs before calling these APIs. Passing a null root
+iterator or singleton element throws `IllegalArgumentException` at runtime.
+See [#2255](https://github.com/wala/WALA/issues/2255).
+
 #### Sparse long set backing arrays can be null
 
 **Breaking for nullness-checked subclasses.** `SparseLongSet.elements`

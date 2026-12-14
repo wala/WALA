@@ -12,6 +12,7 @@ package com.ibm.wala.util.graph.traverse;
 
 import static com.google.common.base.Preconditions.checkArgument;
 
+import com.ibm.wala.util.collections.EmptyIterator;
 import com.ibm.wala.util.collections.HashSetFactory;
 import com.ibm.wala.util.collections.Iterator2Iterable;
 import com.ibm.wala.util.collections.NonNullSingletonIterator;
@@ -21,7 +22,6 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.NoSuchElementException;
-import org.jspecify.annotations.Nullable;
 
 /**
  * This class implements breadth-first search over a Graph, returning an Iterator of the nodes of
@@ -60,7 +60,7 @@ public class BFSIterator<T> implements Iterator<T> {
    * @param nodes the set of nodes from which to start searching
    * @throws IllegalArgumentException if G is null
    */
-  public BFSIterator(Graph<T> G, @Nullable Iterator<? extends T> nodes) {
+  public BFSIterator(Graph<T> G, Iterator<? extends T> nodes) {
     checkArgument(G != null, "G is null");
     checkArgument(nodes != null, "nodes is null");
     init(G, nodes);
@@ -72,7 +72,7 @@ public class BFSIterator<T> implements Iterator<T> {
    * @throws NullPointerException if G is null
    */
   public BFSIterator(Graph<T> G) throws NullPointerException {
-    this(G, G == null ? null : G.iterator());
+    this(G, G == null ? EmptyIterator.instance() : G.iterator());
   }
 
   private void init(Graph<T> G, Iterator<? extends T> nodes) {
