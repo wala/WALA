@@ -4,6 +4,17 @@
 
 ### Functionality changes
 
+#### Non-null inputs for successor queries and labeled graph construction
+
+**Breaking for nullness-checked code.**
+`DelegatingNumberedEdgeManager.getSuccNodeNumbers(T)` requires a non-null
+node, and `SlowSparseNumberedLabeledGraph(U)` requires a non-null default
+label. Check nullable inputs before calling these APIs. To create a graph
+without a default label, use the no-argument constructor.
+
+Passing null to either API throws `IllegalArgumentException` at runtime.
+See [#2261](https://github.com/wala/WALA/pull/2261).
+
 #### Sparse long set backing arrays can be null
 
 **Breaking for nullness-checked subclasses.** `SparseLongSet.elements`
