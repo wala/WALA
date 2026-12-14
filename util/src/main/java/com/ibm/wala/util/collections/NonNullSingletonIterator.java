@@ -27,7 +27,7 @@ public class NonNullSingletonIterator<T> implements Iterator<T> {
   /**
    * @param o the single object in this collection, must be non-null
    */
-  public NonNullSingletonIterator(@Nullable T o) {
+  public NonNullSingletonIterator(T o) {
     checkArgument(o != null, "o is null");
     this.it = o;
   }

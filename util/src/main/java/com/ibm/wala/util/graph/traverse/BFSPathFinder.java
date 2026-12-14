@@ -125,7 +125,9 @@ public class BFSPathFinder<T> {
   }
 
   private @Nullable ArrayDeque<T> Q = null;
-  private @Nullable HashMap<Object, T> history = null;
+
+  // A root's key marks it as visited, and its null parent ends path reconstruction.
+  private @Nullable HashMap<Object, @Nullable T> history = null;
 
   /**
    * @return a List of nodes that specifies the first path found from a root to a node accepted by
@@ -167,8 +169,7 @@ public class BFSPathFinder<T> {
    * @return a List which represents a path in the breadth-first search to Q[i]. Q holds the nodes
    *     visited during the BFS, in order.
    */
-  @NullUnmarked
-  private List<T> makePath(T node, @Nullable Map<Object, T> history) {
+  private List<T> makePath(T node, Map<Object, @Nullable T> history) {
     ArrayList<T> result = new ArrayList<>();
     T n = node;
     result.add(n);
