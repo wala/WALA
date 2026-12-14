@@ -55,7 +55,6 @@ import com.ibm.wala.util.graph.NumberedNodeManager;
 import com.ibm.wala.util.graph.impl.SlowNumberedNodeManager;
 import java.io.Serial;
 import java.io.Serializable;
-import org.jspecify.annotations.Nullable;
 
 /** A labeled graph implementation suitable for sparse graphs. */
 public class SlowSparseNumberedLabeledGraph<T, U> extends AbstractNumberedLabeledGraph<T, U>
@@ -67,8 +66,10 @@ public class SlowSparseNumberedLabeledGraph<T, U> extends AbstractNumberedLabele
    * @return a graph with the same nodes and edges as g
    */
   public static <T, U> SlowSparseNumberedLabeledGraph<T, U> duplicate(LabeledGraph<T, U> g) {
+    U defaultLabel = g.getDefaultLabel();
+    checkArgument(defaultLabel != null, "null default label");
     SlowSparseNumberedLabeledGraph<T, U> result =
-        new SlowSparseNumberedLabeledGraph<>(g.getDefaultLabel());
+        new SlowSparseNumberedLabeledGraph<>(defaultLabel);
     copyInto(g, result);
     return result;
   }
@@ -96,7 +97,7 @@ public class SlowSparseNumberedLabeledGraph<T, U> extends AbstractNumberedLabele
     edgeManager = new SparseNumberedLabeledEdgeManager<>(nodeManager);
   }
 
-  public SlowSparseNumberedLabeledGraph(@Nullable U defaultLabel) {
+  public SlowSparseNumberedLabeledGraph(U defaultLabel) {
     checkArgument(defaultLabel != null, "null default label");
     nodeManager = new SlowNumberedNodeManager<>();
     edgeManager = new SparseNumberedLabeledEdgeManager<>(nodeManager, defaultLabel);
