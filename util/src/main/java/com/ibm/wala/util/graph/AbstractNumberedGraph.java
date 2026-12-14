@@ -15,7 +15,6 @@ import static com.google.common.base.Preconditions.checkArgument;
 import com.ibm.wala.util.graph.impl.NumberedNodeIterator;
 import com.ibm.wala.util.intset.IntSet;
 import java.util.Iterator;
-import org.jspecify.annotations.Nullable;
 
 /**
  * Basic functionality for a graph that delegates node and edge management, and tracks node numbers
@@ -46,7 +45,7 @@ public abstract class AbstractNumberedGraph<T> extends AbstractGraph<T>
   }
 
   @Override
-  public int getNumber(@Nullable T N) {
+  public int getNumber(T N) {
     checkArgument(N != null, "N cannot be null");
     return getNodeManager().getNumber(N);
   }

@@ -166,8 +166,14 @@ public final class SparseNumberedEdgeManager<T> implements NumberedEdgeManager<T
     hasSuccessor.set(x);
   }
 
+  /**
+   * @return true if the edge exists, or false if either endpoint is null
+   */
   @Override
   public boolean hasEdge(@Nullable T src, @Nullable T dst) {
+    if (src == null || dst == null) {
+      return false;
+    }
     int x = nodeManager.getNumber(src);
     int y = nodeManager.getNumber(dst);
     if (x < 0 || y < 0) {

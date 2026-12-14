@@ -29,7 +29,6 @@ import com.ibm.wala.util.intset.MutableIntSet;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.stream.Stream;
-import org.jspecify.annotations.Nullable;
 
 /**
  * Combines an existing {@link NumberedGraph} with additional nodes and edges.
@@ -229,7 +228,7 @@ public class ExtensionGraph<T> implements NumberedGraph<T> {
    * @throws IllegalArgumentException if {@code node} is null
    */
   @Override
-  public int getNumber(@Nullable T node) {
+  public int getNumber(T node) {
     checkArgument(node != null, "n cannot be null");
     if (original.containsNode(node)) {
       return original.getNumber(node);
