@@ -21,7 +21,6 @@ import com.ibm.wala.util.intset.IntIterator;
 import com.ibm.wala.util.intset.IntSet;
 import com.ibm.wala.util.intset.SparseIntSet;
 import java.util.Iterator;
-import org.jspecify.annotations.Nullable;
 
 /** An object that delegates edge management to the nodes, {@link INodeWithNumberedEdges} */
 public class DelegatingNumberedEdgeManager<T extends INodeWithNumberedEdges>
@@ -146,7 +145,7 @@ public class DelegatingNumberedEdgeManager<T extends INodeWithNumberedEdges>
   }
 
   @Override
-  public IntSet getSuccNodeNumbers(@Nullable T node) {
+  public IntSet getSuccNodeNumbers(T node) {
     checkArgument(node != null, "node cannot be null");
     IntSet succ = node.getSuccNumbers();
     return (succ == null) ? new SparseIntSet() : succ;
