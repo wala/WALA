@@ -12,6 +12,7 @@ package com.ibm.wala.util.graph.traverse;
 
 import static com.google.common.base.Preconditions.checkArgument;
 
+import com.ibm.wala.util.collections.EmptyIterator;
 import com.ibm.wala.util.collections.HashMapFactory;
 import com.ibm.wala.util.collections.NonNullSingletonIterator;
 import com.ibm.wala.util.graph.Graph;
@@ -52,7 +53,7 @@ public class SlowDFSFinishTimeIterator<T> extends DFSFinishTimeIterator<T> {
    * @param G the graph whose nodes to enumerate
    * @param nodes the set of nodes from which to start searching
    */
-  public SlowDFSFinishTimeIterator(Graph<T> G, @Nullable Iterator<? extends T> nodes) {
+  public SlowDFSFinishTimeIterator(Graph<T> G, Iterator<? extends T> nodes) {
     checkArgument(G != null, "G is null");
     checkArgument(nodes != null, "G is null");
     init(G, nodes);
@@ -62,7 +63,7 @@ public class SlowDFSFinishTimeIterator<T> extends DFSFinishTimeIterator<T> {
    * @throws NullPointerException if G is null
    */
   public SlowDFSFinishTimeIterator(Graph<T> G) throws NullPointerException {
-    this(G, G == null ? null : G.iterator());
+    this(G, G == null ? EmptyIterator.instance() : G.iterator());
   }
 
   @Override

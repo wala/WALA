@@ -12,6 +12,7 @@ package com.ibm.wala.util.graph.traverse;
 
 import static com.google.common.base.Preconditions.checkArgument;
 
+import com.ibm.wala.util.collections.EmptyIterator;
 import com.ibm.wala.util.collections.HashSetFactory;
 import com.ibm.wala.util.collections.ReverseIterator;
 import com.ibm.wala.util.graph.Graph;
@@ -19,7 +20,6 @@ import com.ibm.wala.util.graph.impl.GraphInverter;
 import java.util.Iterator;
 import java.util.NoSuchElementException;
 import java.util.Set;
-import org.jspecify.annotations.Nullable;
 
 /**
  * This class computes strongly connected components for a Graph (or a subset of it). It does not
@@ -37,14 +37,14 @@ public class SCCIterator<T> implements Iterator<Set<T>> {
    * @throws NullPointerException if G is null
    */
   public SCCIterator(Graph<T> G) throws NullPointerException {
-    this(G, G == null ? null : G.iterator());
+    this(G, G == null ? EmptyIterator.instance() : G.iterator());
   }
 
   /**
    * Construct an enumeration of the SCCs of the subset of a given graph determined by starting at a
    * given set of nodes.
    */
-  public SCCIterator(Graph<T> G, @Nullable Iterator<T> nodes) {
+  public SCCIterator(Graph<T> G, Iterator<T> nodes) {
     checkArgument(G != null, "G cannot be null");
     Iterator<T> reverseFinishTime = ReverseIterator.reverse(DFS.iterateFinishTime(G, nodes));
 

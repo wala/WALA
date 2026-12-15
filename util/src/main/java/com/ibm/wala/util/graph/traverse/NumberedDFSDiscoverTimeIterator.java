@@ -12,6 +12,7 @@ package com.ibm.wala.util.graph.traverse;
 
 import static com.google.common.base.Preconditions.checkArgument;
 
+import com.ibm.wala.util.collections.EmptyIterator;
 import com.ibm.wala.util.collections.NonNullSingletonIterator;
 import com.ibm.wala.util.graph.NumberedGraph;
 import java.io.Serial;
@@ -58,7 +59,7 @@ public class NumberedDFSDiscoverTimeIterator<T> extends GraphDFSDiscoverTimeIter
    * @throws IllegalArgumentException if nodes == null
    */
   @SuppressWarnings("unchecked")
-  public NumberedDFSDiscoverTimeIterator(NumberedGraph<T> G, @Nullable Iterator<? extends T> nodes)
+  public NumberedDFSDiscoverTimeIterator(NumberedGraph<T> G, Iterator<? extends T> nodes)
       throws IllegalArgumentException {
     checkArgument(G != null, "G is null");
     checkArgument(nodes != null, "nodes == null");
@@ -74,7 +75,7 @@ public class NumberedDFSDiscoverTimeIterator<T> extends GraphDFSDiscoverTimeIter
    * @throws NullPointerException if G is null
    */
   public NumberedDFSDiscoverTimeIterator(NumberedGraph<T> G) throws NullPointerException {
-    this(G, G == null ? null : G.iterator());
+    this(G, G == null ? EmptyIterator.instance() : G.iterator());
   }
 
   /**

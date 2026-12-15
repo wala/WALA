@@ -29,7 +29,6 @@ import java.util.SortedSet;
 import java.util.TreeSet;
 import java.util.function.Predicate;
 import org.jspecify.annotations.NullUnmarked;
-import org.jspecify.annotations.Nullable;
 
 /** utilities related to depth-first search. */
 public class DFS {
@@ -182,7 +181,7 @@ public class DFS {
    * @return iterator of nodes of G in order of DFS finish time
    */
   public static <T> DFSFinishTimeIterator<T> iterateFinishTime(
-      Graph<T> G, @Nullable Iterator<? extends T> ie) {
+      Graph<T> G, Iterator<? extends T> ie) {
     checkArgument(ie != null, "null ie");
     if (G instanceof NumberedGraph<T> ts) {
       return new NumberedDFSFinishTimeIterator<>(ts, ie);
