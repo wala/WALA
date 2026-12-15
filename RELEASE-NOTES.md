@@ -44,6 +44,19 @@ nullable operands before calling it.
 `BimodalMutableIntSet.intersection(IntSet)` declares a non-null result.
 See [#2251](https://github.com/wala/WALA/pull/2251).
 
+#### Integer set operations require non-null set arguments
+
+**Breaking for nullness-checked code.** The `BitVectorIntSet(IntSet)` and
+`MutableSparseIntSet(IntSet)` copy constructors require a non-null source.
+Each method below also requires a non-null set argument.
+
+* `BitVectorIntSet.addAll(IntSet)` and `sameValue(IntSet)`
+* `MutableSparseIntSet.copySet(IntSet)`, `addAll(SparseIntSet)`, and `make(IntSet)`
+* `SparseIntSet.isSubset(IntSet)`
+
+Check nullable arguments before calling these APIs. Passing null still
+throws `IllegalArgumentException`. See [#2255](https://github.com/wala/WALA/issues/2255).
+
 #### Sparse integer set backing arrays can be null
 
 **Breaking for nullness-checked subclasses.** `SparseIntSet.elements`

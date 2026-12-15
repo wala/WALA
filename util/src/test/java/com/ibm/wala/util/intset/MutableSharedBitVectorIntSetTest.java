@@ -1,6 +1,7 @@
 package com.ibm.wala.util.intset;
 
 import static com.ibm.wala.util.intset.IntSetAssert.assertThat;
+import static com.ibm.wala.util.intset.IntSetConditions.sameValueAs;
 import static com.ibm.wala.util.intset.IntSetConditions.size;
 import static com.ibm.wala.util.intset.IntSetConditions.subsetOf;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -9,6 +10,22 @@ import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 class MutableSharedBitVectorIntSetTest {
+
+  @Test
+  void equalSharedRangesHaveTheSameValue() {
+    var set = sharedRange(40_000, 40_032);
+    var other = sharedRange(40_000, 40_032);
+
+    assertThat(set).is(sameValueAs(other));
+  }
+
+  @Test
+  void privateOnlySetIsSubsetOfLargerPrivateOnlySet() {
+    var set = new MutableSharedBitVectorIntSet(SparseIntSet.singleton(7));
+    var other = new MutableSharedBitVectorIntSet(SparseIntSet.pair(7, 13));
+
+    assertThat(set).is(subsetOf(other));
+  }
 
   @Test
   void subsetOfSharedRangeIncludesPrivateValue() {

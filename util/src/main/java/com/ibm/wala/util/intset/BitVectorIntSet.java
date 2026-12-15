@@ -17,7 +17,6 @@ import com.ibm.wala.util.debug.Assertions;
 import com.ibm.wala.util.debug.UnimplementedError;
 import java.io.Serial;
 import java.util.NoSuchElementException;
-import org.jspecify.annotations.Nullable;
 
 /**
  * A {@link BitVector} implementation of {@link MutableIntSet}.
@@ -43,7 +42,7 @@ public final class BitVectorIntSet implements MutableIntSet {
     populationCount = UNDEFINED;
   }
 
-  public BitVectorIntSet(@Nullable IntSet S) throws IllegalArgumentException {
+  public BitVectorIntSet(IntSet S) throws IllegalArgumentException {
     checkArgument(S != null, "S == null");
     copySet(S);
   }
@@ -89,7 +88,7 @@ public final class BitVectorIntSet implements MutableIntSet {
   }
 
   @Override
-  public boolean addAll(@Nullable IntSet set) {
+  public boolean addAll(IntSet set) {
     if (set instanceof BitVectorIntSet bitVectorIntSet) {
       BitVector B = bitVectorIntSet.bitVector;
       int delta = bitVector.orWithDelta(B);
@@ -317,8 +316,7 @@ public final class BitVectorIntSet implements MutableIntSet {
   }
 
   @Override
-  public boolean sameValue(@Nullable IntSet that)
-      throws IllegalArgumentException, UnimplementedError {
+  public boolean sameValue(IntSet that) throws IllegalArgumentException, UnimplementedError {
     checkArgument(that != null, "that == null");
     if (that instanceof BitVectorIntSet b) {
       return bitVector.sameBits(b.bitVector);

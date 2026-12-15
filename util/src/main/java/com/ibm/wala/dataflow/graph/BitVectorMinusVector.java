@@ -16,6 +16,7 @@ import com.ibm.wala.fixpoint.BitVectorVariable;
 import com.ibm.wala.fixpoint.UnaryOperator;
 import com.ibm.wala.util.intset.BitVector;
 import com.ibm.wala.util.intset.BitVectorIntSet;
+import com.ibm.wala.util.intset.IntSet;
 import org.jspecify.annotations.Nullable;
 
 /** Operator OUT = IN / v */
@@ -33,9 +34,11 @@ public class BitVectorMinusVector extends UnaryOperator<BitVectorVariable> {
 
     checkArgument(lhs != null, "lhs == null");
     checkArgument(rhs != null, "rhs == null");
+    IntSet rhsValue = rhs.getValue();
+    checkArgument(rhsValue != null, "S == null");
     BitVectorVariable U = new BitVectorVariable();
     BitVectorIntSet bv = new BitVectorIntSet();
-    bv.addAll(rhs.getValue());
+    bv.addAll(rhsValue);
     bv.removeAll(v);
     U.addAll(bv.getBitVector());
     if (!lhs.sameValue(U)) {
