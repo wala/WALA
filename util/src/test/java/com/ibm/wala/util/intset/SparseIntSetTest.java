@@ -5,6 +5,7 @@ import static com.ibm.wala.util.intset.IntSetConditions.overlaps;
 import static com.ibm.wala.util.intset.PrimitiveIteratorAssertions.assertExhausted;
 import static com.ibm.wala.util.intset.SparseIntSetAssert.assertThat;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import java.util.ArrayList;
@@ -13,6 +14,37 @@ import java.util.NoSuchElementException;
 import org.junit.jupiter.api.Test;
 
 class SparseIntSetTest {
+
+  @Test
+  void mutableCopyConstructorRejectsNullSource() {
+    assertThatIllegalArgumentException().isThrownBy(() -> new MutableSparseIntSet((IntSet) null));
+  }
+
+  @Test
+  void makeRejectsNullSource() {
+    assertThatIllegalArgumentException().isThrownBy(() -> MutableSparseIntSet.make(null));
+  }
+
+  @Test
+  void copySetRejectsNullSource() {
+    var set = MutableSparseIntSet.makeEmpty();
+
+    assertThatIllegalArgumentException().isThrownBy(() -> set.copySet(null));
+  }
+
+  @Test
+  void addAllRejectsNullSparseSet() {
+    var set = MutableSparseIntSet.makeEmpty();
+
+    assertThatIllegalArgumentException().isThrownBy(() -> set.addAll(null));
+  }
+
+  @Test
+  void isSubsetRejectsNullOperand() {
+    var set = new SparseIntSet();
+
+    assertThatIllegalArgumentException().isThrownBy(() -> set.isSubset(null));
+  }
 
   @Test
   void copyingMutableSetOntoItselfPreservesValues() {

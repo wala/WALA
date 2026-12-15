@@ -378,7 +378,8 @@ public final class MutableSharedBitVectorIntSet implements MutableIntSet {
       /* sharedPart != null */
       if (privatePart == null) {
         if (that.privatePart == null) {
-          return sharedPart.sameValue(that.sharedPart);
+          // The sets have the same nonzero size, and neither has a private part.
+          return sharedPart.sameValue(castToNonNull(that.sharedPart));
         } else {
           /* privatePart == null, sharedPart != null, that.privatePart != null */
           if (that.sharedPart == null) {
@@ -441,7 +442,8 @@ public final class MutableSharedBitVectorIntSet implements MutableIntSet {
         return true;
       } else {
         if (that.sharedPart == null) {
-          return privatePart.isSubset(that.privatePart);
+          // The other set is at least as large as this nonempty set.
+          return privatePart.isSubset(castToNonNull(that.privatePart));
         } else {
           /* sharedPart == null, that.sharedPart != null */
           if (that.privatePart == null) {

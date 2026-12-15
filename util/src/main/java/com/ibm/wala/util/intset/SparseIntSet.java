@@ -455,7 +455,7 @@ public class SparseIntSet implements IntSet {
   }
 
   @Override
-  public boolean isSubset(@Nullable IntSet that) {
+  public boolean isSubset(IntSet that) {
     checkArgument(that != null, "null that");
     if (that instanceof SparseIntSet sparseIntSet) {
       return isSubsetInternal(sparseIntSet);
