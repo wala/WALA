@@ -10,6 +10,7 @@
  */
 package com.ibm.wala.cast.js.test;
 
+import static com.ibm.wala.util.collections.IteratorAssertions.assertExhausted;
 import static com.ibm.wala.util.graph.EdgeManagerConditions.edge;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatObject;
@@ -120,7 +121,7 @@ public abstract class TestPointerAnalyses {
 
     Iterator<CallSiteReference> sites = CG.getPossibleSites(caller, n);
     CallSiteReference site = sites.next();
-    assertThat(sites).isExhausted();
+    assertExhausted(sites);
 
     return Pair.make(
         caller, new NewSiteReference(site.getProgramCounter(), ptr.snd.getDeclaredType()));
