@@ -10,6 +10,7 @@
  */
 package com.ibm.wala.core.tests.ir;
 
+import static com.ibm.wala.ssa.IRAssert.assertThat;
 import static com.ibm.wala.util.graph.EdgeManagerConditions.edge;
 import static com.ibm.wala.util.graph.GraphAssert.assertThat;
 import static com.ibm.wala.util.intset.IntSetAssert.assertThat;
@@ -102,7 +103,7 @@ public abstract class CFGTest extends WalaTestCase {
       System.out.println(irBefore.getInstructions()[i]);
       System.out.println(irAfter.getInstructions()[i]);
     }
-    assertThat(irAfter.getInstructions()).containsExactly(irBefore.getInstructions());
+    assertThat(irAfter).instructions().containsExactly(irBefore.getInstructions());
   }
 
   @Test
