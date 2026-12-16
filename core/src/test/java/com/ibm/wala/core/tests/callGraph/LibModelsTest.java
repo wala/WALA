@@ -10,6 +10,7 @@
  */
 package com.ibm.wala.core.tests.callGraph;
 
+import static com.ibm.wala.ipa.callgraph.CallGraphAssert.assertThat;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
@@ -64,9 +65,9 @@ public class LibModelsTest extends WalaTestCase {
     TypeReference t =
         TypeReference.findOrCreate(ClassLoaderReference.Application, libModelsTestClass);
     MethodReference m = MethodReference.findOrCreate(t, "reachable1", "()V");
-    assertThat(cg.getNodes(m).iterator()).hasNext();
+    assertThat(cg).nodes(m).isNotEmpty();
     MethodReference m2 = MethodReference.findOrCreate(t, "reachable2", "()V");
-    assertThat(cg.getNodes(m2).iterator()).hasNext();
+    assertThat(cg).nodes(m2).isNotEmpty();
   }
 
   @Test

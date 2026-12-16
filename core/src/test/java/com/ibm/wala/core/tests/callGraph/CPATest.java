@@ -10,6 +10,7 @@
  */
 package com.ibm.wala.core.tests.callGraph;
 
+import static com.ibm.wala.ipa.callgraph.CallGraphAssert.assertThat;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -21,7 +22,6 @@ import com.ibm.wala.core.util.strings.Atom;
 import com.ibm.wala.ipa.callgraph.AnalysisCacheImpl;
 import com.ibm.wala.ipa.callgraph.AnalysisOptions;
 import com.ibm.wala.ipa.callgraph.AnalysisScope;
-import com.ibm.wala.ipa.callgraph.CGNode;
 import com.ibm.wala.ipa.callgraph.CallGraph;
 import com.ibm.wala.ipa.callgraph.CallGraphBuilderCancelException;
 import com.ibm.wala.ipa.callgraph.Entrypoint;
@@ -39,7 +39,6 @@ import com.ibm.wala.util.CancelException;
 import com.ibm.wala.util.MonitorUtil.IProgressMonitor;
 import com.ibm.wala.util.NullProgressMonitor;
 import java.io.IOException;
-import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 /** Check properties of a call to clone() in RTA */
@@ -103,11 +102,9 @@ public class CPATest extends WalaTestCase {
     MethodReference ct =
         MethodReference.findOrCreate(
             str, Atom.findOrCreateUnicodeAtom("id"), Descriptor.findOrCreateUTF8(testIdSignature));
-    Set<CGNode> idNodes = cg.getNodes(ct);
-
     System.err.println(cg);
 
-    assertThat(idNodes).hasSize(2);
+    assertThat(cg).nodes(ct).hasSize(2);
   }
 
   /**

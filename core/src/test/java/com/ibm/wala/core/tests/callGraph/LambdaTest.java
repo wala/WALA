@@ -74,16 +74,14 @@ public class LambdaTest extends WalaTestCase {
     MethodReference ct =
         MethodReference.findOrCreate(
             A, Atom.findOrCreateUnicodeAtom("<init>"), Descriptor.findOrCreateUTF8("()V"));
-    Set<CGNode> ctnodes = cg.getNodes(ct);
-    assertThat(ctnodes).hasSize(1);
+    assertThat(cg).nodes(ct).hasSize(1);
 
     MethodReference ts =
         MethodReference.findOrCreate(
             A,
             Atom.findOrCreateUnicodeAtom("toString"),
             Descriptor.findOrCreateUTF8("()Ljava/lang/String;"));
-    Set<CGNode> tsnodes = cg.getNodes(ts);
-    assertThat(tsnodes).hasSize(1);
+    assertThat(cg).nodes(ts).hasSize(1);
   }
 
   @Test
@@ -121,7 +119,7 @@ public class LambdaTest extends WalaTestCase {
     TypeReference tid1 =
         TypeReference.findOrCreate(ClassLoaderReference.Application, "Llambda/SortingExample");
     MethodReference mid1 = MethodReference.findOrCreate(tid1, x, "(I)I");
-    assertThat(cg.getNodes(mid1).iterator()).hasNext();
+    assertThat(cg).nodes(mid1).isNotEmpty();
     CGNode id1node = cg.getNodes(mid1).iterator().next();
 
     // caller of id1 is dynamic from sortForward, and has 1 compareTo

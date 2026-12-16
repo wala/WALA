@@ -129,8 +129,7 @@ public class ReflectionTest extends WalaTestCase {
     TypeReference tr =
         TypeReference.findOrCreate(ClassLoaderReference.Application, "Ljava/lang/Integer");
     MethodReference mr = MethodReference.findOrCreate(tr, "<clinit>", "()V");
-    Set<CGNode> nodes = cg.getNodes(mr);
-    assertThat(nodes).isNotEmpty();
+    assertThat(cg).nodes(mr).isNotEmpty();
   }
 
   /**
@@ -352,8 +351,7 @@ public class ReflectionTest extends WalaTestCase {
     TypeReference tr =
         TypeReference.findOrCreate(ClassLoaderReference.Primordial, "Ljava/lang/Integer");
     MethodReference mr = MethodReference.findOrCreate(tr, "toString", "()Ljava/lang/String;");
-    Set<CGNode> nodes = cg.getNodes(mr);
-    assertThat(nodes).isNotEmpty();
+    assertThat(cg).nodes(mr).isNotEmpty();
   }
 
   /**
@@ -372,8 +370,7 @@ public class ReflectionTest extends WalaTestCase {
     TypeReference tr =
         TypeReference.findOrCreate(ClassLoaderReference.Primordial, "Ljava/lang/Integer");
     MethodReference mr = MethodReference.findOrCreate(tr, "toString", "()Ljava/lang/String;");
-    Set<CGNode> nodes = cg.getNodes(mr);
-    assertThat(nodes).isNotEmpty();
+    assertThat(cg).nodes(mr).isNotEmpty();
   }
 
   /**
@@ -392,8 +389,7 @@ public class ReflectionTest extends WalaTestCase {
     TypeReference tr =
         TypeReference.findOrCreate(ClassLoaderReference.Primordial, "Ljava/lang/Integer");
     MethodReference mr = MethodReference.findOrCreate(tr, "toString", "()Ljava/lang/String;");
-    Set<CGNode> nodes = cg.getNodes(mr);
-    assertThat(nodes).isNotEmpty();
+    assertThat(cg).nodes(mr).isNotEmpty();
   }
 
   /**
@@ -411,8 +407,7 @@ public class ReflectionTest extends WalaTestCase {
     TypeReference tr =
         TypeReference.findOrCreate(ClassLoaderReference.Primordial, "Ljava/lang/Object");
     MethodReference mr = MethodReference.findOrCreate(tr, "wait", "()V");
-    Set<CGNode> nodes = cg.getNodes(mr);
-    assertThat(nodes).isNotEmpty();
+    assertThat(cg).nodes(mr).isNotEmpty();
   }
 
   /**
@@ -433,11 +428,9 @@ public class ReflectionTest extends WalaTestCase {
     MethodReference mr =
         MethodReference.findOrCreate(
             tr, "m", "(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)V");
-    Set<CGNode> nodes = cg.getNodes(mr);
-    assertThat(nodes).isNotEmpty();
+    assertThat(cg).nodes(mr).isNotEmpty();
     mr = MethodReference.findOrCreate(tr, "n", "(Ljava/lang/Object;Ljava/lang/Object;)V");
-    nodes = cg.getNodes(mr);
-    assertThat(nodes).isEmpty();
+    assertThat(cg).nodes(mr).isEmpty();
   }
 
   /**
@@ -458,11 +451,9 @@ public class ReflectionTest extends WalaTestCase {
     MethodReference mr =
         MethodReference.findOrCreate(
             tr, "m", "(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)V");
-    Set<CGNode> nodes = cg.getNodes(mr);
-    assertThat(nodes).isNotEmpty();
+    assertThat(cg).nodes(mr).isNotEmpty();
     mr = MethodReference.findOrCreate(tr, "n", "(Ljava/lang/Object;Ljava/lang/Object;)V");
-    nodes = cg.getNodes(mr);
-    assertThat(nodes).isNotEmpty();
+    assertThat(cg).nodes(mr).isNotEmpty();
   }
 
   /**
@@ -482,11 +473,9 @@ public class ReflectionTest extends WalaTestCase {
         TypeReference.findOrCreate(ClassLoaderReference.Application, "Lreflection/Helper");
     MethodReference mr =
         MethodReference.findOrCreate(tr, "s", "(Ljava/lang/Object;Ljava/lang/Object;)V");
-    Set<CGNode> nodes = cg.getNodes(mr);
-    assertThat(nodes).isNotEmpty();
+    assertThat(cg).nodes(mr).isNotEmpty();
     mr = MethodReference.findOrCreate(tr, "n", "(Ljava/lang/Object;Ljava/lang/Object;)V");
-    nodes = cg.getNodes(mr);
-    assertThat(nodes).isEmpty();
+    assertThat(cg).nodes(mr).isEmpty();
   }
 
   /**
@@ -507,17 +496,13 @@ public class ReflectionTest extends WalaTestCase {
         TypeReference.findOrCreate(ClassLoaderReference.Application, "Lreflection/Helper");
     MethodReference mr =
         MethodReference.findOrCreate(tr, "<init>", "(Ljava/lang/Object;Ljava/lang/Object;)V");
-    Set<CGNode> nodes = cg.getNodes(mr);
-    assertThat(nodes).isNotEmpty();
+    assertThat(cg).nodes(mr).isNotEmpty();
     mr = MethodReference.findOrCreate(tr, "<init>", "(Ljava/lang/Object;)V");
-    nodes = cg.getNodes(mr);
-    assertThat(nodes).isEmpty();
+    assertThat(cg).nodes(mr).isEmpty();
     mr = MethodReference.findOrCreate(tr, "<init>", "()V");
-    nodes = cg.getNodes(mr);
-    assertThat(nodes).isEmpty();
+    assertThat(cg).nodes(mr).isEmpty();
     mr = MethodReference.findOrCreate(tr, "n", "(Ljava/lang/Object;Ljava/lang/Object;)V");
-    nodes = cg.getNodes(mr);
-    assertThat(nodes).isNotEmpty();
+    assertThat(cg).nodes(mr).isNotEmpty();
   }
 
   /**
@@ -536,8 +521,7 @@ public class ReflectionTest extends WalaTestCase {
     TypeReference tr =
         TypeReference.findOrCreate(ClassLoaderReference.Primordial, "Ljava/lang/Integer");
     MethodReference mr = MethodReference.findOrCreate(tr, "toString", "()Ljava/lang/String;");
-    Set<CGNode> nodes = cg.getNodes(mr);
-    assertThat(nodes).isNotEmpty();
+    assertThat(cg).nodes(mr).isNotEmpty();
   }
 
   /**
@@ -600,8 +584,7 @@ public class ReflectionTest extends WalaTestCase {
     TypeReference tr =
         TypeReference.findOrCreate(ClassLoaderReference.Primordial, "Ljava/lang/Integer");
     MethodReference mr = MethodReference.findOrCreate(tr, "toString", "()Ljava/lang/String;");
-    Set<CGNode> nodes = cg.getNodes(mr);
-    assertThat(nodes).isNotEmpty();
+    assertThat(cg).nodes(mr).isNotEmpty();
   }
 
   /** Test that when analyzing Reflect20, the call graph includes a node for Helper.o. */
@@ -618,8 +601,7 @@ public class ReflectionTest extends WalaTestCase {
         TypeReference.findOrCreate(ClassLoaderReference.Application, "Lreflection/Helper");
     MethodReference mr =
         MethodReference.findOrCreate(tr, "o", "(Ljava/lang/Object;Ljava/lang/Object;)V");
-    Set<CGNode> nodes = cg.getNodes(mr);
-    assertThat(nodes).isNotEmpty();
+    assertThat(cg).nodes(mr).isNotEmpty();
   }
 
   /**
@@ -640,8 +622,7 @@ public class ReflectionTest extends WalaTestCase {
         TypeReference.findOrCreate(ClassLoaderReference.Application, "Lreflection/Helper");
     MethodReference mr =
         MethodReference.findOrCreate(tr, "<init>", "(Ljava/lang/Object;Ljava/lang/Object;)V");
-    Set<CGNode> nodes = cg.getNodes(mr);
-    assertThat(nodes).isNotEmpty();
+    assertThat(cg).nodes(mr).isNotEmpty();
   }
 
   /**
@@ -661,8 +642,7 @@ public class ReflectionTest extends WalaTestCase {
     TypeReference tr =
         TypeReference.findOrCreate(ClassLoaderReference.Application, "Lreflection/Helper");
     MethodReference mr = MethodReference.findOrCreate(tr, "<init>", "(Ljava/lang/Integer;)V");
-    Set<CGNode> nodes = cg.getNodes(mr);
-    assertThat(nodes).isNotEmpty();
+    assertThat(cg).nodes(mr).isNotEmpty();
   }
 
   /**
@@ -682,8 +662,7 @@ public class ReflectionTest extends WalaTestCase {
     TypeReference tr =
         TypeReference.findOrCreate(ClassLoaderReference.Application, "Lreflection/Helper");
     MethodReference mr = MethodReference.findOrCreate(tr, "u", "(Ljava/lang/Integer;)V");
-    Set<CGNode> nodes = cg.getNodes(mr);
-    assertThat(nodes).isNotEmpty();
+    assertThat(cg).nodes(mr).isNotEmpty();
   }
 
   /**
@@ -719,10 +698,8 @@ public class ReflectionTest extends WalaTestCase {
         TypeReference.findOrCreate(ClassLoaderReference.Application, "Lreflection/Reflect24");
     MethodReference mr =
         MethodReference.findOrCreate(reflect24Tr, "doNothing", "(Ljava/lang/Class;)V");
-    Set<CGNode> nodes = cg.getNodes(mr);
-
     // get the pts corresponding to the 0th parameter of the Reflect24#doNothing() method
-    CGNode cgNode = assertThat(nodes).singleElement().actual();
+    CGNode cgNode = assertThat(cg).node(mr).actual();
 
     // the type corresponding to the 0th parameter should be Helper
     LocalPointerKey localPointerKey = new LocalPointerKey(cgNode, cgNode.getIR().getParameter(0));
@@ -786,29 +763,19 @@ public class ReflectionTest extends WalaTestCase {
             cha, TestConstants.REFLECT_GET_METHOD_CONTEXT_MAIN);
     AnalysisOptions options = CallGraphTestUtil.makeAnalysisOptions(scope, entrypoints);
     CallGraph cg = CallGraphTestUtil.buildZeroOneCFA(options, new AnalysisCacheImpl(), cha, false);
-    Set<CGNode> cgn;
-    cgn = cg.getNodes(mabar);
-    assertThat(cgn).isEmpty();
-    cgn = cg.getNodes(mabaz);
-    assertThat(cgn).isEmpty();
-    cgn = cg.getNodes(mafoo);
-    assertThat(cgn).isEmpty();
+    assertThat(cg).nodes(mabar).isEmpty();
+    assertThat(cg).nodes(mabaz).isEmpty();
+    assertThat(cg).nodes(mafoo).isEmpty();
 
-    cgn = cg.getNodes(mbbar);
-    assertThat(cgn).isEmpty();
-    cgn = cg.getNodes(mbbaz);
-    assertThat(cgn).isEmpty();
+    assertThat(cg).nodes(mbbar).isEmpty();
+    assertThat(cg).nodes(mbbaz).isEmpty();
 
-    cgn = cg.getNodes(mcbaz);
-    assertThat(cgn).isEmpty();
-    cgn = cg.getNodes(mcfoo);
-    assertThat(cgn).isEmpty();
+    assertThat(cg).nodes(mcbaz).isEmpty();
+    assertThat(cg).nodes(mcfoo).isEmpty();
 
-    cgn = cg.getNodes(mbfoo);
-    assertThat(cgn).hasSize(1);
+    assertThat(cg).nodes(mbfoo).hasSize(1);
 
-    cgn = cg.getNodes(mcbar);
-    assertThat(cgn).hasSize(1);
+    assertThat(cg).nodes(mcbar).hasSize(1);
   }
 
   private static @NotNull AbstractCollectionAssert<

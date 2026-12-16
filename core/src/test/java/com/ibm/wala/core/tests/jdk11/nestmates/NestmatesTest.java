@@ -45,14 +45,14 @@ public class NestmatesTest extends WalaTestCase {
     TypeReference tm =
         TypeReference.findOrCreate(ClassLoaderReference.Application, "Lnestmates/TestNestmates");
     MethodReference mm = MethodReference.findOrCreate(tm, "main", "([Ljava/lang/String;)V");
-    assertThat(cg.getNodes(mm).iterator()).hasNext();
+    assertThat(cg).nodes(mm).isNotEmpty();
     CGNode mNode = cg.getNodes(mm).iterator().next();
 
     // should be from main to Triple()
     TypeReference t1s =
         TypeReference.findOrCreate(ClassLoaderReference.Application, "Lnestmates/Outer$Inner");
     MethodReference t1m = MethodReference.findOrCreate(t1s, "triple", "()I");
-    assertThat(cg.getNodes(t1m).iterator()).hasNext();
+    assertThat(cg).nodes(t1m).isNotEmpty();
     CGNode t1node = cg.getNodes(t1m).iterator().next();
 
     // Check call from main to Triple()
