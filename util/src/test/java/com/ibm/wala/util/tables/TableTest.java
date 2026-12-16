@@ -22,7 +22,7 @@ class TableTest {
     Table<String> table = new Table<>(new String[] {"a", "b"});
     table.addRow(Map.of("a", "x"));
 
-    assertThat(table).row(0).containsOnly(entry("a", "x"), entry("b", null));
+    assertThat(table).singleRow().containsOnly(entry("a", "x"), entry("b", null));
   }
 
   @Test

@@ -1,5 +1,6 @@
 package com.ibm.wala.util.tables;
 
+import static com.ibm.wala.util.tables.TableAssert.assertThat;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.entry;
 
@@ -62,15 +63,13 @@ class QueryTest {
 
     Table<String> view = Query.viewWhereEquals(source, "key", "match");
 
-    assertThat(view.getNumberOfRows()).isEqualTo(1);
-    assertThat(view.row2Map(0)).containsOnly(entry("key", "match"), entry("optional", null));
+    assertThat(view).singleRow().containsOnly(entry("key", "match"), entry("optional", null));
   }
 
   @Test
   void stringTableViewPreservesMissingCells() {
     StringTable view = Query.viewWhereEquals(tableWithMissingKey(), "key", "match");
 
-    assertThat(view.getNumberOfRows()).isEqualTo(1);
-    assertThat(view.row2Map(0)).containsOnly(entry("key", "match"), entry("optional", null));
+    assertThat(view).singleRow().containsOnly(entry("key", "match"), entry("optional", null));
   }
 }

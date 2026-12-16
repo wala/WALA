@@ -27,4 +27,13 @@ public class TableAssert<T> extends AbstractObjectAssert<TableAssert<T>, Table<T
     isNotNull();
     return Assertions.assertThat(actual.row2Map(row)).as("row %d", row);
   }
+
+  /**
+   * Verifies that the table has exactly one row and returns an assertion on that row, analogous to
+   * AssertJ's {@code singleElement()} for collections.
+   */
+  public MapAssert<String, T> singleRow() {
+    numberOfRows().isOne();
+    return row(0);
+  }
 }
