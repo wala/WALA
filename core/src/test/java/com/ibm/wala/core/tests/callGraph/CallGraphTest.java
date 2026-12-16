@@ -11,6 +11,7 @@
 package com.ibm.wala.core.tests.callGraph;
 
 import static com.google.common.base.Preconditions.checkArgument;
+import static com.ibm.wala.ipa.callgraph.propagation.PointerAnalysisAssert.assertThat;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.InstanceOfAssertFactories.iterator;
@@ -62,7 +63,6 @@ import com.ibm.wala.util.collections.Pair;
 import com.ibm.wala.util.debug.Assertions;
 import com.ibm.wala.util.graph.Graph;
 import com.ibm.wala.util.graph.GraphIntegrity;
-import com.ibm.wala.util.intset.OrdinalSet;
 import java.io.IOException;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -352,8 +352,7 @@ public class CallGraphTest extends WalaTestCase {
     PointerAnalysis<InstanceKey> pa = builder.getPointerAnalysis();
     CGNode mainMethod = AbstractPtrTest.findMainMethod(cg);
     PointerKey keyToQuery = AbstractPtrTest.getParam(mainMethod, "testThisVar", pa.getHeapModel());
-    OrdinalSet<InstanceKey> pointsToSet = pa.getPointsToSet(keyToQuery);
-    assertThat(pointsToSet).hasSize(1);
+    assertThat(pa).pointsToSetOf(keyToQuery).hasSize(1);
   }
 
   @Test

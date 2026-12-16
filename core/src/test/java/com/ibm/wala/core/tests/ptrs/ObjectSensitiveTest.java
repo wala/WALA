@@ -11,7 +11,7 @@
 package com.ibm.wala.core.tests.ptrs;
 
 import static com.ibm.wala.ipa.callgraph.CallGraphAssert.assertThat;
-import static org.assertj.core.api.Assertions.assertThat;
+import static com.ibm.wala.ipa.callgraph.propagation.PointerAnalysisAssert.assertThat;
 
 import com.ibm.wala.core.tests.callGraph.CallGraphTestUtil;
 import com.ibm.wala.core.tests.util.TestConstants;
@@ -34,7 +34,6 @@ import com.ibm.wala.types.ClassLoaderReference;
 import com.ibm.wala.types.MethodReference;
 import com.ibm.wala.types.TypeReference;
 import com.ibm.wala.util.collections.Pair;
-import com.ibm.wala.util.intset.OrdinalSet;
 import java.io.IOException;
 import org.junit.jupiter.api.Test;
 
@@ -67,9 +66,8 @@ public class ObjectSensitiveTest {
 
     LocalPointerKey localPointerKey =
         new LocalPointerKey(doNothing, doNothing.getIR().getParameter(0));
-    OrdinalSet<InstanceKey> pts = pa.getPointsToSet(localPointerKey);
 
-    assertThat(expectedSize).isEqualTo(pts.size());
+    assertThat(pa).pointsToSetOf(localPointerKey).hasSize(expectedSize);
   }
 
   private static Pair<CallGraph, PointerAnalysis<InstanceKey>> initCallGraph(
