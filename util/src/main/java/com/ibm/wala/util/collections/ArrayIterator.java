@@ -68,7 +68,7 @@ public class ArrayIterator<T> implements Iterator<T> {
 
   @Override
   public boolean hasNext() {
-    return _cnt <= last;
+    return _cnt <= last && _cnt < _elts.length;
   }
 
   @Override

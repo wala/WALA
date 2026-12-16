@@ -2,10 +2,8 @@ package com.ibm.wala.util.collections;
 
 import static com.ibm.wala.util.collections.IteratorAssertions.assertExhausted;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.Iterator;
-import java.util.NoSuchElementException;
 import org.junit.jupiter.api.Test;
 
 class ArrayIteratorTest {
@@ -37,10 +35,10 @@ class ArrayIteratorTest {
   }
 
   @Test
-  void rangePastBackingArrayStillThrowsAtArrayBoundary() {
+  void rangePastBackingArrayIsExhaustedAtArrayBoundary() {
     Iterator<Integer> iterator = new ArrayIterator<>(new Integer[] {7}, 0, 1);
 
     assertThat(iterator.next()).isEqualTo(7);
-    assertThatThrownBy(iterator::next).isInstanceOf(NoSuchElementException.class);
+    assertExhausted(iterator);
   }
 }
