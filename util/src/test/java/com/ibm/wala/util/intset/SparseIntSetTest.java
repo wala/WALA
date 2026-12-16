@@ -2,6 +2,7 @@ package com.ibm.wala.util.intset;
 
 import static com.ibm.wala.util.intset.IntSetConditions.disjointFrom;
 import static com.ibm.wala.util.intset.IntSetConditions.overlaps;
+import static com.ibm.wala.util.intset.IntSetConditions.subsetOf;
 import static com.ibm.wala.util.intset.PrimitiveIteratorAssertions.assertExhausted;
 import static com.ibm.wala.util.intset.SparseIntSetAssert.assertThat;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -128,7 +129,7 @@ class SparseIntSetTest {
     var empty = new SparseIntSet();
     var bitVector = new BitVectorIntSet(SparseIntSet.singleton(7));
 
-    assertThat(empty.isSubset(bitVector)).as("subset of %s", bitVector).isTrue();
+    assertThat(empty).as("subset of %s", bitVector).is(subsetOf(bitVector));
   }
 
   @Test

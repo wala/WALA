@@ -1,5 +1,6 @@
 package com.ibm.wala.util.intset;
 
+import static com.ibm.wala.util.intset.IntSetConditions.sameValueAs;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
@@ -47,7 +48,7 @@ class BitVectorRepositoryTest {
     BitVectorIntSet rep = BitVectorRepository.findOrCreateSharedSubset(first);
     BitVectorIntSet repAgain = BitVectorRepository.findOrCreateSharedSubset(second);
 
-    assertThat(rep.sameValue(second)).isTrue();
+    assertThat(rep).is(sameValueAs(second));
     assertThat(repAgain).isSameAs(rep);
   }
 
@@ -59,8 +60,7 @@ class BitVectorRepositoryTest {
     BitVectorIntSet rep = BitVectorRepository.findOrCreateSharedSubset(registered);
     BitVectorIntSet result = BitVectorRepository.findOrCreateSharedSubset(different);
 
-    assertThat(result).isNotSameAs(rep);
-    assertThat(result.sameValue(different)).isTrue();
+    assertThat(result).isNotSameAs(rep).is(sameValueAs(different));
   }
 
   @Test
