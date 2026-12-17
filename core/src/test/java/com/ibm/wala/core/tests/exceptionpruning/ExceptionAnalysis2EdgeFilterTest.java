@@ -1,5 +1,6 @@
 package com.ibm.wala.core.tests.exceptionpruning;
 
+import static com.ibm.wala.cfg.MinimalCFGAssert.assertThat;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.ibm.wala.analysis.exceptionanalysis.ExceptionAnalysis;
@@ -219,7 +220,7 @@ public class ExceptionAnalysis2EdgeFilterTest {
       ControlFlowGraph<SSAInstruction, ISSABasicBlock> cfg, ISSABasicBlock normalSucc) {
     ISSABasicBlock next = normalSucc;
     while (!(next.getLastInstruction() instanceof SSAThrowInstruction)) {
-      assertThat(cfg.getNormalSuccessors(next).iterator()).hasNext();
+      assertThat(cfg).normalSuccessorsOf(next).isNotEmpty();
       next = cfg.getNormalSuccessors(next).iterator().next();
     }
   }
@@ -229,11 +230,11 @@ public class ExceptionAnalysis2EdgeFilterTest {
       ControlFlowGraph<SSAInstruction, ISSABasicBlock> filtered) {
     for (ISSABasicBlock block : filtered) {
       for (ISSABasicBlock normalSucc : filtered.getNormalSuccessors(block)) {
-        assertThat(original.getNormalSuccessors(block)).contains(normalSucc);
+        assertThat(original).normalSuccessorsOf(block).contains(normalSucc);
       }
 
       for (ISSABasicBlock exceptionalSucc : filtered.getExceptionalSuccessors(block)) {
-        assertThat(original.getExceptionalSuccessors(block)).contains(exceptionalSucc);
+        assertThat(original).exceptionalSuccessorsOf(block).contains(exceptionalSucc);
       }
     }
   }
