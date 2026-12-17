@@ -14,6 +14,7 @@
 package com.ibm.wala.cast.java.test;
 
 import static com.ibm.wala.ipa.callgraph.CallGraphAssert.assertThat;
+import static com.ibm.wala.ssa.IRAssert.assertThat;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.fail;
 
@@ -204,7 +205,8 @@ public abstract class IRTests {
           .allSatisfy(cgNode -> assertThat(cgNode.getMethod()).isInstanceOf(AstMethod.class))
           .anySatisfy(cgNode -> {
             DebuggingInformation dbg = ((AstMethod) cgNode.getMethod()).debugInfo();
-            assertThat(cgNode.getIR().getInstructions())
+            assertThat(cgNode.getIR())
+                .instructions()
                 .filteredOn(findInstruction)
                 .extracting(inst -> dbg.getOperandPosition(inst.iIndex(), operand))
                 .filteredOn(Objects::nonNull)

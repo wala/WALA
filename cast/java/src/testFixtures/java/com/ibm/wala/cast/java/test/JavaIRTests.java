@@ -16,6 +16,7 @@ package com.ibm.wala.cast.java.test;
 import static com.ibm.wala.ipa.cha.ClassHierarchyAssert.assertThat;
 import static com.ibm.wala.ipa.slicer.SlicerUtil.dumpSlice;
 import static com.ibm.wala.ipa.slicer.StatementSliceAssert.assertThatSlice;
+import static com.ibm.wala.ssa.IRAssert.assertThat;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.InstanceOfAssertFactories.type;
 
@@ -137,8 +138,8 @@ public abstract class JavaIRTests extends IRTests {
                 "Source#ArrayLiteral1#main#([Ljava/lang/String;)V", cg.getClassHierarchy());
 
         CGNode node = cg.getNodes(mref).iterator().next();
-        SSAInstruction s = node.getIR().getInstructions()[2];
-        assertThat(s)
+        assertThat(node.getIR())
+            .instruction(2)
             .as("Did not find new array instruction.")
             .asInstanceOf(type(SSANewInstruction.class))
             .extracting(sni -> sni.getNewSite().getDeclaredType())
@@ -152,10 +153,10 @@ public abstract class JavaIRTests extends IRTests {
                 "Source#QualifiedStatic#main#([Ljava/lang/String;)V", cg.getClassHierarchy());
 
         CGNode node = cg.getNodes(mref).iterator().next();
-        SSAInstruction s = node.getIR().getInstructions()[4];
 
         final FieldReference field =
-            assertThat(s)
+            assertThat(node.getIR())
+                .instruction(4)
                 .asInstanceOf(type(SSAGetInstruction.class))
                 .matches(SSAFieldAccessInstruction::isStatic)
                 .actual()
@@ -172,12 +173,11 @@ public abstract class JavaIRTests extends IRTests {
 
         CGNode node = cg.getNodes(mref).iterator().next();
 
-        final SSAInstruction[] instructions = node.getIR().getInstructions();
-
         // tests 1 and 2
         assertThat(List.of(2, 3))
             .allSatisfy(slot ->
-                assertThat(instructions[slot])
+                assertThat(node.getIR())
+                    .instruction(slot)
                     .as(() ->
                         String.format(
                             "Expected instruction %d to be a new array instruction.", slot + 1))
@@ -191,12 +191,14 @@ public abstract class JavaIRTests extends IRTests {
           for (int i = 4; i <= 7; i++) {
 
             SSAArrayStoreInstruction as =
-                assertThat(Arrays.stream(instructions))
-                    .element(i)
+                assertThat(node.getIR())
+                    .instruction(i)
                     .asInstanceOf(type(SSAArrayStoreInstruction.class))
                     .actual();
 
-            assertThat(node.getIR().getLocalNames(i, as.getArrayRef())[0])
+            assertThat(node.getIR())
+                .localNames(i, as.getArrayRef())
+                .element(0)
                 .as("Expected an array store to 'y'.")
                 .isEqualTo("y");
 
