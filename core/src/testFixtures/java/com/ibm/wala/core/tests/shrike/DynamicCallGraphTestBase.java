@@ -176,8 +176,7 @@ public abstract class DynamicCallGraphTestBase extends WalaTestCase {
     check(
         staticCG,
         (staticCG1, caller, calleeRef) -> {
-          Set<CGNode> nodes = staticCG1.getNodes(calleeRef);
-          CGNode callee = assertThat(nodes).singleElement().actual();
+          CGNode callee = assertThat(staticCG1).node(calleeRef).actual();
 
           assertThat(staticCG1).possibleSites(caller, callee).isNotEmpty();
           Pair<CGNode, CGNode> x = Pair.make(caller, callee);
@@ -238,11 +237,10 @@ public abstract class DynamicCallGraphTestBase extends WalaTestCase {
               MethodReference.findOrCreate(
                   TypeReference.findOrCreate(ClassLoaderReference.Application, 'L' + callerClass),
                   Selector.make(callerMethod));
-          Set<CGNode> nodes = staticCG.getNodes(callerRef);
           if (!filter.test(callerRef)) {
             continue;
           }
-          caller = assertThat(nodes).singleElement().actual();
+          caller = assertThat(staticCG).node(callerRef).actual();
         }
 
         String calleeClass = edge.nextToken();

@@ -10,6 +10,7 @@
  */
 package com.ibm.wala.core.tests.ptrs;
 
+import static com.ibm.wala.ipa.callgraph.CallGraphAssert.assertThat;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.ibm.wala.core.tests.callGraph.CallGraphTestUtil;
@@ -35,7 +36,6 @@ import com.ibm.wala.types.TypeReference;
 import com.ibm.wala.util.collections.Pair;
 import com.ibm.wala.util.intset.OrdinalSet;
 import java.io.IOException;
-import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 /** test case for nObjBuilder */
@@ -96,7 +96,6 @@ public class ObjectSensitiveTest {
         TypeReference.findOrCreate(ClassLoaderReference.Application, mainClass);
     MethodReference mr =
         MethodReference.findOrCreate(mainClassTr, "doNothing", "(Ljava/lang/Object;)V");
-    Set<CGNode> nodes = cg.getNodes(mr);
-    return assertThat(nodes).singleElement().actual();
+    return assertThat(cg).node(mr).actual();
   }
 }

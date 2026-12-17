@@ -52,7 +52,7 @@ public class FinalizerTest extends WalaTestCase {
     TypeReference t =
         TypeReference.findOrCreate(ClassLoaderReference.Application, "Lfinalizers/Finalizers");
     MethodReference m = MethodReference.findOrCreate(t, "finalize", "()V");
-    assertThat(cg.getNodes(m).iterator()).hasNext();
+    assertThat(cg).nodes(m).isNotEmpty();
     CGNode node = cg.getNodes(m).iterator().next();
 
     // Check it's reachable from root
