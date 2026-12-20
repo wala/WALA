@@ -1,12 +1,11 @@
 package com.ibm.wala.util.graph;
 
+import static com.ibm.wala.util.collections.IteratorAssertions.assertExhausted;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.ibm.wala.util.graph.impl.DelegatingNumberedNodeManager;
 import com.ibm.wala.util.graph.impl.NodeWithNumber;
 import java.util.Iterator;
-import java.util.NoSuchElementException;
 import org.junit.jupiter.api.Test;
 
 class DelegatingNumberedNodeManagerTest {
@@ -15,9 +14,7 @@ class DelegatingNumberedNodeManagerTest {
   void emptyIteratorThrowsOnNext() {
     DelegatingNumberedNodeManager<NodeWithNumber> manager = new DelegatingNumberedNodeManager<>();
     Iterator<NodeWithNumber> iterator = manager.iterator();
-
-    assertThatThrownBy(iterator::next).isInstanceOf(NoSuchElementException.class);
-    assertThat(iterator).isExhausted();
+    assertExhausted(iterator);
   }
 
   @Test
@@ -33,7 +30,6 @@ class DelegatingNumberedNodeManagerTest {
 
     assertThat(iterator.next()).isSameAs(first);
     assertThat(iterator.next()).isSameAs(last);
-    assertThatThrownBy(iterator::next).isInstanceOf(NoSuchElementException.class);
-    assertThat(iterator).isExhausted();
+    assertExhausted(iterator);
   }
 }

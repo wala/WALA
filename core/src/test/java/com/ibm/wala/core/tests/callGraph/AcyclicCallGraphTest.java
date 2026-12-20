@@ -1,6 +1,7 @@
 package com.ibm.wala.core.tests.callGraph;
 
 import static com.ibm.wala.util.collections.HashSetFactory.make;
+import static com.ibm.wala.util.collections.IteratorAssertions.assertExhausted;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.ibm.wala.core.tests.util.TestConstants;
@@ -54,6 +55,6 @@ public class AcyclicCallGraphTest extends WalaTestCase {
     PrunedCallGraph pcg =
         new PrunedCallGraph(cg, Iterator2Collection.toSet(cg.iterator()), cgBackEdges);
 
-    assertThat(Acyclic.computeBackEdges(pcg, pcg.getFakeRootNode()).iterator()).isExhausted();
+    assertExhausted(Acyclic.computeBackEdges(pcg, pcg.getFakeRootNode()).iterator());
   }
 }

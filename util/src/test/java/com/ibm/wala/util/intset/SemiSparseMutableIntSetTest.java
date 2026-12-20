@@ -3,11 +3,9 @@ package com.ibm.wala.util.intset;
 import static com.ibm.wala.util.intset.IntSetAssert.assertThat;
 import static com.ibm.wala.util.intset.PrimitiveIteratorAssertions.assertExhausted;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
@@ -36,7 +34,6 @@ class SemiSparseMutableIntSetTest {
     assertThat(toList(iterator))
         .containsExactlyElementsOf(IntStream.range(0, 1000).boxed().toList());
     assertExhausted(iterator);
-    assertThatThrownBy(iterator::next).isInstanceOf(NoSuchElementException.class);
   }
 
   @Test
