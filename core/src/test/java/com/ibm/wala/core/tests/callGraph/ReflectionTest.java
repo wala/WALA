@@ -11,6 +11,7 @@
 package com.ibm.wala.core.tests.callGraph;
 
 import static com.ibm.wala.ipa.callgraph.CallGraphAssert.assertThat;
+import static com.ibm.wala.ipa.callgraph.propagation.PointerAnalysisAssert.assertThat;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.InstanceOfAssertFactories.type;
 
@@ -703,7 +704,8 @@ public class ReflectionTest extends WalaTestCase {
 
     // the type corresponding to the 0th parameter should be Helper
     LocalPointerKey localPointerKey = new LocalPointerKey(cgNode, cgNode.getIR().getParameter(0));
-    assertThat(pointerAnalysis.getPointsToSet(localPointerKey))
+    assertThat(pointerAnalysis)
+        .pointsToSetOf(localPointerKey)
         .singleElement()
         .asInstanceOf(type(ConstantKey.class))
         .extracting(ConstantKey::getValue)

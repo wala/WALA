@@ -10,7 +10,7 @@
  */
 package com.ibm.wala.core.tests.ptrs;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import static com.ibm.wala.ipa.callgraph.propagation.PointerAnalysisAssert.assertThat;
 
 import com.ibm.wala.classLoader.JavaLanguage;
 import com.ibm.wala.core.tests.callGraph.CallGraphTestUtil;
@@ -35,8 +35,8 @@ import com.ibm.wala.types.MethodReference;
 import com.ibm.wala.types.Selector;
 import com.ibm.wala.types.TypeReference;
 import com.ibm.wala.util.CancelException;
-import com.ibm.wala.util.intset.OrdinalSet;
 import java.io.IOException;
+import org.assertj.core.api.IterableAssert;
 import org.junit.jupiter.api.Test;
 
 public class ZeroLengthArrayTest {
@@ -69,12 +69,14 @@ public class ZeroLengthArrayTest {
                         ClassLoaderReference.Application, TestConstants.ZERO_LENGTH_ARRAY_MAIN),
                     Selector.make("main([Ljava/lang/String;)V"))),
             Everywhere.EVERYWHERE);
-    OrdinalSet<InstanceKey> pointsToSet =
-        pa.getPointsToSet(heapModel.getPointerKeyForLocal(mainNode, 4));
-    InstanceKey arrayKey = assertThat(pointsToSet).singleElement().actual();
-    OrdinalSet<InstanceKey> arrayContents =
-        pa.getPointsToSet(heapModel.getPointerKeyForArrayContents(arrayKey));
-    System.err.println(arrayContents);
-    assertThat(arrayContents).isEmpty();
+    InstanceKey arrayKey =
+        assertThat(pa)
+            .pointsToSetOf(heapModel.getPointerKeyForLocal(mainNode, 4))
+            .singleElement()
+            .actual();
+    IterableAssert<InstanceKey> assertThatPointsToSet =
+        assertThat(pa).pointsToSetOf(heapModel.getPointerKeyForArrayContents(arrayKey));
+    System.err.println(assertThatPointsToSet.actual());
+    assertThatPointsToSet.isEmpty();
   }
 }

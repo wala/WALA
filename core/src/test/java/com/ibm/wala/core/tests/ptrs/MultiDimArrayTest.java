@@ -10,7 +10,7 @@
  */
 package com.ibm.wala.core.tests.ptrs;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import static com.ibm.wala.ipa.callgraph.propagation.PointerAnalysisAssert.assertThat;
 
 import com.ibm.wala.classLoader.JavaLanguage;
 import com.ibm.wala.core.tests.callGraph.CallGraphTestUtil;
@@ -32,7 +32,6 @@ import com.ibm.wala.ipa.cha.ClassHierarchyException;
 import com.ibm.wala.ipa.cha.ClassHierarchyFactory;
 import com.ibm.wala.util.CancelException;
 import com.ibm.wala.util.debug.Assertions;
-import com.ibm.wala.util.intset.OrdinalSet;
 import java.io.IOException;
 import org.junit.jupiter.api.Test;
 
@@ -66,8 +65,7 @@ public class MultiDimArrayTest extends WalaTestCase {
 
     CGNode node = findDoNothingNode(cg);
     PointerKey pk = pa.getHeapModel().getPointerKeyForLocal(node, 1);
-    OrdinalSet<InstanceKey> ptsTo = pa.getPointsToSet(pk);
-    assertThat(ptsTo).hasSize(1);
+    assertThat(pa).pointsToSetOf(pk).hasSize(1);
   }
 
   private static CGNode findDoNothingNode(CallGraph cg) {
