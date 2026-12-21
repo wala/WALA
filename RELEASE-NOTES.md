@@ -57,6 +57,17 @@ Each method below also requires a non-null set argument.
 Check nullable arguments before calling these APIs. Passing null still
 throws `IllegalArgumentException`. See [#2255](https://github.com/wala/WALA/issues/2255).
 
+#### Dataflow operators require a non-null destination
+
+**Breaking for nullness-checked code.** The `evaluate` methods on
+`BitVectorFilter`, `BitVectorIdentity`, `BitVectorKillAll`, `BitVectorKillGen`,
+`BitVectorMinusVector`, `BitVectorOr`, `BitVectorUnionConstant`,
+`BitVectorUnionVector`, `BooleanIdentity`, `UnaryBitVectorUnion`,
+`TrueOperator`, and `UnaryOr` require a non-null left-hand side.
+`BitVectorFilter.evaluate` also requires a non-null right-hand side, and
+`BitVectorVariable.copyState` requires a non-null source. Check nullable
+arguments before calling these methods. See [#2255](https://github.com/wala/WALA/issues/2255#dataflow).
+
 #### Sparse integer set backing arrays can be null
 
 **Breaking for nullness-checked subclasses.** `SparseIntSet.elements`

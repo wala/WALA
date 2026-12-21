@@ -17,7 +17,6 @@ import com.ibm.wala.fixpoint.UnaryOperator;
 import com.ibm.wala.util.intset.BitVector;
 import com.ibm.wala.util.intset.BitVectorIntSet;
 import com.ibm.wala.util.intset.IntSet;
-import org.jspecify.annotations.NullUnmarked;
 import org.jspecify.annotations.Nullable;
 
 /** Operator OUT = IN - filterSet */
@@ -30,11 +29,12 @@ public class BitVectorFilter extends UnaryOperator<BitVectorVariable> {
     this.mask = new BitVectorIntSet(mask);
   }
 
+  // UnaryOperator allows a null lhs for side effects. This override requires a destination.
   @Override
-  @NullUnmarked
-  public byte evaluate(@Nullable BitVectorVariable lhs, BitVectorVariable rhs)
+  public byte evaluate(@SuppressWarnings("NullAway") BitVectorVariable lhs, BitVectorVariable rhs)
       throws IllegalArgumentException {
     checkArgument(rhs != null, "rhs == null");
+    checkArgument(lhs != null, "null other");
     BitVectorVariable U = new BitVectorVariable();
     U.copyState(lhs);
 

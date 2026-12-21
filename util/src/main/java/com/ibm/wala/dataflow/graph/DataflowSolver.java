@@ -157,7 +157,7 @@ public abstract class DataflowSolver<T, V extends IVariable<V>> extends DefaultF
      * record that variable (n1, in1) is the same as variable (n2,in2), where (x,true) = IN(X) and
      * (x,false) = OUT(X)
      */
-    private void union(@Nullable Object n1, @Nullable Object n2) {
+    private void union(Object n1, Object n2) {
       assert n1 != null;
       assert n2 != null;
       int x = map.getMappedIndex(n1);

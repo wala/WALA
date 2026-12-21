@@ -18,8 +18,10 @@ import org.jspecify.annotations.Nullable;
 public abstract class UnaryOperator<T extends IVariable<T>> extends AbstractOperator<T> {
 
   /**
-   * Evaluate this equation, setting a new value for the left-hand side.
+   * Evaluates this equation.
    *
+   * @param lhs the destination variable. Pass {@code null} only for side-effect operators that
+   *     support an absent destination.
    * @return a constant defined by {@link FixedPointConstants} that reflects whether the lhs value
    *     changed
    */
