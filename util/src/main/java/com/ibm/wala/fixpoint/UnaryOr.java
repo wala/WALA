@@ -25,8 +25,9 @@ public final class UnaryOr extends UnaryOperator<BooleanVariable> {
 
   private UnaryOr() {}
 
+  // UnaryOperator allows a null lhs for side effects. This override requires a destination.
   @Override
-  public byte evaluate(@Nullable BooleanVariable lhs, BooleanVariable rhs)
+  public byte evaluate(@SuppressWarnings("NullAway") BooleanVariable lhs, BooleanVariable rhs)
       throws IllegalArgumentException {
     checkArgument(lhs != null, "lhs == null");
 

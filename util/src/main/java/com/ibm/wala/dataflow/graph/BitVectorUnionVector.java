@@ -27,8 +27,9 @@ public class BitVectorUnionVector extends UnaryOperator<BitVectorVariable> {
     this.v = v;
   }
 
+  // UnaryOperator allows a null lhs for side effects. This override requires a destination.
   @Override
-  public byte evaluate(@Nullable BitVectorVariable lhs, BitVectorVariable rhs)
+  public byte evaluate(@SuppressWarnings("NullAway") BitVectorVariable lhs, BitVectorVariable rhs)
       throws IllegalArgumentException {
 
     checkArgument(lhs != null, "lhs == null");

@@ -24,7 +24,7 @@ public final class BitVectorVariable extends AbstractVariable<BitVectorVariable>
   private @Nullable MutableSharedBitVectorIntSet V;
 
   @Override
-  public void copyState(@Nullable BitVectorVariable other) {
+  public void copyState(BitVectorVariable other) {
     checkArgument(other != null, "null other");
     if (V == null) {
       if (other.V != null) {

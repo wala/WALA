@@ -12,7 +12,6 @@ package com.ibm.wala.dataflow.graph;
 
 import com.ibm.wala.fixpoint.BitVectorVariable;
 import com.ibm.wala.fixpoint.UnaryOperator;
-import org.jspecify.annotations.NullUnmarked;
 import org.jspecify.annotations.Nullable;
 
 /** Just kills everything */
@@ -26,9 +25,10 @@ public class BitVectorKillAll extends UnaryOperator<BitVectorVariable> {
 
   private BitVectorKillAll() {}
 
+  // UnaryOperator allows a null lhs for side effects. This override requires a destination.
   @Override
-  @NullUnmarked
-  public byte evaluate(@Nullable BitVectorVariable lhs, BitVectorVariable rhs) {
+  public byte evaluate(
+      @SuppressWarnings("NullAway") BitVectorVariable lhs, @Nullable BitVectorVariable rhs) {
     BitVectorVariable empty = new BitVectorVariable();
     if (!lhs.sameValue(empty)) {
       lhs.copyState(empty);
