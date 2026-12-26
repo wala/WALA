@@ -68,6 +68,14 @@ throws `IllegalArgumentException`. See [#2255](https://github.com/wala/WALA/issu
 `BitVectorVariable.copyState` requires a non-null source. Check nullable
 arguments before calling these methods. See [#2255](https://github.com/wala/WALA/issues/2255#dataflow).
 
+#### Process launchers require a command
+
+**Breaking for nullness-checked subclasses.** The string overload of
+`Launcher.spawnProcess` requires a non-null command. Check nullable commands
+before calling it. `BasicLauncher.launch()` rejects an unset command with
+`IllegalArgumentException` before invoking `spawnProcess`.
+See [#2255](https://github.com/wala/WALA/issues/2255#process-launcher).
+
 #### Sparse integer set backing arrays can be null
 
 **Breaking for nullness-checked subclasses.** `SparseIntSet.elements`
