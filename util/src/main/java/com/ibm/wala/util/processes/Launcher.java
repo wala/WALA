@@ -82,12 +82,12 @@ public abstract class Launcher {
   }
 
   /**
-   * Spawn a process to execute the given command
+   * Spawns a process to execute the given command.
    *
    * @return an object representing the process
+   * @throws IllegalArgumentException if {@code cmd} is null or empty
    */
-  protected Process spawnProcess(@Nullable String cmd)
-      throws IllegalArgumentException, IOException {
+  protected Process spawnProcess(String cmd) throws IllegalArgumentException, IOException {
     checkArgument(cmd != null, "cmd cannot be null");
     if (logger != null) {
       logger.info("spawning process " + cmd);

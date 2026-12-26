@@ -10,6 +10,8 @@
  */
 package com.ibm.wala.util.processes;
 
+import static com.google.common.base.Preconditions.checkArgument;
+
 import java.io.BufferedOutputStream;
 import java.io.IOException;
 import java.util.logging.Logger;
@@ -37,9 +39,16 @@ public class BasicLauncher extends Launcher {
     return super.toString() + " (cmd: " + cmd;
   }
 
-  /** Launch the process and wait until it is finished. Returns the exit value of the process. */
+  /**
+   * Launches the configured command and waits for the process to exit.
+   *
+   * @return the process exit value
+   * @throws IllegalArgumentException if the command is unset or empty
+   */
   public int launch() throws IllegalArgumentException, IOException {
-    Process p = spawnProcess(getCmd());
+    String command = getCmd();
+    checkArgument(command != null, "cmd cannot be null");
+    Process p = spawnProcess(command);
     Thread d1 = isCaptureErr() ? captureStdErr(p) : drainStdErr(p);
     Thread d2 = isCaptureOutput() ? captureStdOut(p) : drainStdOut(p);
     if (getInput() != null) {
